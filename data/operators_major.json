@@ -1,0 +1,690 @@
+[
+ {
+  "company_cd": "1",
+  "shortJa": "JR北海道",
+  "shortEn": "JR Hokkaido",
+  "mark": "jr",
+  "kind": "jr",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "jrHokkaido",
+    "signColor": "brand",
+    "brandColor": "#03C13D",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kana",
+    "badge": "ring",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "2",
+  "shortJa": "JR東日本",
+  "shortEn": "JR East",
+  "mark": "jr",
+  "kind": "jr",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "jrEast",
+    "signColor": "brand",
+    "brandColor": "#378640",
+    "accentColor": "line",
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "square",
+    "showsNumber": true
+   },
+   {
+    "lineType": 1,
+    "template": "jrEast",
+    "signColor": "brand",
+    "brandColor": "#378640",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": null,
+    "showsNumber": false
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "3",
+  "shortJa": "JR東海",
+  "shortEn": "JR Central",
+  "mark": "jr",
+  "kind": "jr",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "jrCentral",
+    "signColor": "brand",
+    "brandColor": "#FF7E1C",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kana",
+    "badge": "header",
+    "showsNumber": true
+   },
+   {
+    "lineType": 1,
+    "template": "jrCentralShinkansen",
+    "signColor": "brand",
+    "brandColor": "#FF7E1C",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": null,
+    "showsNumber": false
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "4",
+  "shortJa": "JR西日本",
+  "shortEn": "JR West",
+  "mark": "jr",
+  "kind": "jr",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "jrWest",
+    "signColor": "line",
+    "brandColor": "#0072BC",
+    "accentColor": null,
+    "background": "#F4F2EA",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "filledSquare",
+    "showsNumber": false
+   },
+   {
+    "lineType": 1,
+    "template": "jrWest",
+    "signColor": "brand",
+    "brandColor": "#0072BC",
+    "accentColor": null,
+    "background": "#F4F2EA",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": null,
+    "showsNumber": false
+   }
+  ],
+  "lineColorFixes": {
+   "山陽新幹線": "#0072BC"
+  }
+ },
+ {
+  "company_cd": "5",
+  "shortJa": "JR四国",
+  "shortEn": "JR Shikoku",
+  "mark": "jr",
+  "kind": "jr",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "jrShikoku",
+    "signColor": "brand",
+    "brandColor": "#00ACD1",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "ring",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "6",
+  "shortJa": "JR九州",
+  "shortEn": "JR Kyushu",
+  "mark": "jr",
+  "kind": "jr",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "jrKyushu",
+    "signColor": "brand",
+    "brandColor": "#F62E36",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kana",
+    "badge": "header",
+    "showsNumber": true
+   },
+   {
+    "lineType": 1,
+    "template": "jrKyushu",
+    "signColor": "brand",
+    "brandColor": "#F62E36",
+    "accentColor": null,
+    "background": "#14206B",
+    "textColor": "#FFFFFF",
+    "markColor": "#FFFFFF",
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
+   },
+   {
+    "lineType": null,
+    "lineIds": [
+     1012
+    ],
+    "template": "jrKyushu",
+    "signColor": "brand",
+    "brandColor": "#F62E36",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "18",
+  "shortJa": "東京メトロ",
+  "shortEn": "Tokyo Metro",
+  "mark": "text",
+  "kind": "subway",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "tokyoMetro",
+    "signColor": "line",
+    "brandColor": "#149DD3",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": "#149DD3",
+    "lead": "kanji",
+    "badge": "ring",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "119",
+  "shortJa": "都営地下鉄",
+  "shortEn": "Toei Subway",
+  "mark": "text",
+  "kind": "subway",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "toei",
+    "signColor": "line",
+    "brandColor": "#009F40",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "ring",
+    "showsNumber": true
+   },
+   {
+    "lineType": 4,
+    "template": "midBand",
+    "signColor": "line",
+    "brandColor": "#009F40",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "square",
+    "showsNumber": true
+   },
+   {
+    "lineType": 5,
+    "template": "midBand",
+    "signColor": "line",
+    "brandColor": "#009F40",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "square",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "249",
+  "shortJa": "Osaka Metro",
+  "shortEn": "Osaka Metro",
+  "mark": "text",
+  "kind": "subway",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "osakaMetro",
+    "signColor": "line",
+    "brandColor": "#33328B",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": "#33328B",
+    "lead": "kanji",
+    "badge": "rect",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "16",
+  "shortJa": "東急電鉄",
+  "shortEn": "Tokyu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "tokyu",
+    "signColor": "line",
+    "brandColor": "#EE0011",
+    "accentColor": null,
+    "background": "#4A4A4E",
+    "textColor": "#FFFFFF",
+    "markColor": "#FFFFFF",
+    "lead": "kanji",
+    "badge": "filledSquare",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "15",
+  "shortJa": "小田急",
+  "shortEn": "Odakyu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "odakyu",
+    "signColor": "brand",
+    "brandColor": "#2288CC",
+    "accentColor": "#D3E7F5",
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "square",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "14",
+  "shortJa": "京王",
+  "shortEn": "Keio",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "keio",
+    "signColor": "brand",
+    "brandColor": "#DD0077",
+    "accentColor": "#000088",
+    "background": "#FFFFFF",
+    "textColor": "#3A2A22",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "filledCircle",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "12",
+  "shortJa": "西武鉄道",
+  "shortEn": "Seibu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "seibu",
+    "signColor": "brand",
+    "brandColor": "#1F3FA0",
+    "accentColor": "#2E9E4F",
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "header",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "11",
+  "shortJa": "東武鉄道",
+  "shortEn": "Tobu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "tobu",
+    "signColor": "brand",
+    "brandColor": "#F39A2D",
+    "accentColor": "#0F6CC3",
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": "#0F6CC3",
+    "lead": "kana",
+    "badge": "square",
+    "showsNumber": true
+   },
+   {
+    "lineType": null,
+    "lineIds": [
+     21001,
+     21007
+    ],
+    "template": "midBand",
+    "signColor": "brand",
+    "brandColor": "#004098",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "square",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "17",
+  "shortJa": "京急",
+  "shortEn": "Keikyu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "keikyu",
+    "signColor": "brand",
+    "brandColor": "#1B2A6B",
+    "accentColor": "#00BFFF",
+    "background": "#1B2A6B",
+    "textColor": "#FFFFFF",
+    "markColor": "#FFFFFF",
+    "lead": "kanji",
+    "badge": "ring",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "13",
+  "shortJa": "京成",
+  "shortEn": "Keisei",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "keisei",
+    "signColor": "brand",
+    "brandColor": "#0060B0",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "ring",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "21",
+  "shortJa": "近鉄",
+  "shortEn": "Kintetsu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "kintetsu",
+    "signColor": "brand",
+    "brandColor": "#1A1A1A",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": "#CC0033",
+    "lead": "kanji",
+    "badge": "rect",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "24",
+  "shortJa": "阪急電車",
+  "shortEn": "Hankyu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "hankyu",
+    "signColor": "brand",
+    "brandColor": "#14183F",
+    "accentColor": "#E8502A",
+    "background": "#14183F",
+    "textColor": "#FFFFFF",
+    "markColor": "#FFFFFF",
+    "lead": "kana",
+    "badge": "ring",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "25",
+  "shortJa": "阪神電車",
+  "shortEn": "Hanshin",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "hanshin",
+    "signColor": "brand",
+    "brandColor": "#1550C8",
+    "accentColor": null,
+    "background": "#1550C8",
+    "textColor": "#FFFFFF",
+    "markColor": "#FFFFFF",
+    "lead": "kanji",
+    "badge": "filledCircle",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "23",
+  "shortJa": "京阪",
+  "shortEn": "Keihan",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "keihan",
+    "signColor": "brand",
+    "brandColor": "#1D2088",
+    "accentColor": null,
+    "background": "#1D2088",
+    "textColor": "#FFFFFF",
+    "markColor": "#FFFFFF",
+    "lead": "kanji",
+    "badge": "split",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "22",
+  "shortJa": "南海",
+  "shortEn": "Nankai",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "nankai",
+    "signColor": "line",
+    "brandColor": "#FE4D11",
+    "accentColor": "#7DBE3C",
+    "background": "#454A47",
+    "textColor": "#FFFFFF",
+    "markColor": "#FE4D11",
+    "lead": "kanji",
+    "badge": "filledCircle",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "20",
+  "shortJa": "名鉄",
+  "shortEn": "Meitetsu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "meitetsu",
+    "signColor": "brand",
+    "brandColor": "#5BB5E8",
+    "accentColor": "#E2231A",
+    "background": "#FFFFFF",
+    "textColor": "#14213D",
+    "markColor": "#E2231A",
+    "lead": "kanji",
+    "badge": "header",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ },
+ {
+  "company_cd": "26",
+  "shortJa": "西鉄",
+  "shortEn": "Nishitetsu",
+  "mark": "text",
+  "kind": "private",
+  "confidence": "partial",
+  "source": "docs/research/sign-styles.md",
+  "styles": [
+   {
+    "lineType": null,
+    "template": "nishitetsu",
+    "signColor": "brand",
+    "brandColor": "#D22630",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#003399",
+    "markColor": "#003399",
+    "lead": "kana",
+    "badge": "split",
+    "showsNumber": true
+   }
+  ],
+  "lineColorFixes": {}
+ }
+]

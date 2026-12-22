@@ -33,7 +33,7 @@ A continuation is an edge to a station on another line: side "next" => to is aft
 ```
 { "company_cd", "shortJa", "shortEn", "mark": "jr"|"text"|"none", "kind", "confidence", "source",
   "styles": [ { "lineIds": [line_cd]|absent, "lineType": null | 1..5 | 0, "template": "<TemplateID raw value>", "signColor": "line"|"brand",
-                "brandColor", "accentColor": hex|null, "background", "textColor", "markColor": hex|null,
+                "brandColor", "accentColor": hex|"line"|null, "background", "textColor", "markColor": hex|null,
                 "lead": "kanji"|"kana", "badge": BadgeShape raw value | null, "showsNumber": bool } ],
   "lineColorFixes": { "<line name>": hex } }
 ```
@@ -110,7 +110,7 @@ macrons: "shinosaka", "Shin-Ōsaka", "しんおおさか"), and station number (
 (more lines) first; collapse nothing (each line row is a result) but keep a group's rows adjacent. < 15 ms per query: precompute keys.
 
 `design(for:size:)`: left = previous (first two), right = next (first two), number/lineName/locality filled in, arrows .both, lead/showsNumber from the style,
-palette: band = line colour when sign_color is "line", else brand_color; bandText = band.readableInk; accent = accent_color ?? band;
+palette: band = line colour when sign_color is "line", else brand_color; bandText = band.readableInk; accent = accent_color ?? band ("line" = the line colour);
 mark colour = mark_color ?? brand_color; mark: "jr" -> .jr, "text" -> .text(shortEn), "none" -> .none.
 Neighbours carry their own numbers.
 
