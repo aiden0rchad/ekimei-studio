@@ -1,9 +1,8 @@
 import SignKit
 import SwiftUI
 
-// MARK: - 4. Colours
-
-struct ColorSection: View {
+/// The colours of the sign: one main colour that carries the rest, or each by itself.
+struct ColorControls: View {
     @Bindable var model: AppModel
     @State private var naming = false
     @State private var adding = false
@@ -16,39 +15,40 @@ struct ColorSection: View {
 
     var body: some View {
         let design = model.doc.design, base = model.doc.colorBase
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Main colour")
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 28), spacing: 6)], alignment: .leading, spacing: 8) {
-                    Swatch(color: base.palette.band, name: "Original", selected: design.palette.band == base.palette.band, original: true) { model.setMainColor(base.palette.band) }
-                    ForEach(model.lineColors, id: \.name) { c in swatch(c.color, c.name) }
-                    ForEach(Self.ready, id: \.name) { c in swatch(c.color, c.name) }
-                    ForEach(model.library.presets.colors, id: \.self) { c in
-                        swatch(c, "Saved colour \(c.hex)").contextMenu {
-                            Button("Remove saved colour") { model.library.presets.colors.removeAll { $0 == c } }
-                        }
+        PanelGroup(title: "Main colour", note: "Bands, badges and marks follow it. Railway colours are close matches, so print a test piece first.") {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 40), spacing: 10)], alignment: .leading, spacing: 10) {
+                Swatch(color: base.palette.band, name: "Original", selected: design.palette.band == base.palette.band, original: true) { model.setMainColor(base.palette.band) }
+                ForEach(model.lineColors, id: \.name) { c in swatch(c.color, c.name) }
+                ForEach(Self.ready, id: \.name) { c in swatch(c.color, c.name) }
+                ForEach(model.library.presets.colors, id: \.self) { c in
+                    swatch(c, "Saved colour \(c.hex)").contextMenu {
+                        Button("Remove saved colour") { model.library.presets.colors.removeAll { $0 == c } }
                     }
-                    Button { custom = design.palette.band; adding = true } label: {
-                        Circle().strokeBorder(.secondary, lineWidth: 1).frame(width: 24, height: 24)
-                            .overlay { Image(systemName: "plus").font(.callout).foregroundStyle(.secondary) }
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain).help("Any colour").accessibilityLabel("Any colour")
-                    .popover(isPresented: $adding) { picker }
                 }
+                Button { custom = design.palette.band; adding = true } label: {
+                    RoundedRectangle(cornerRadius: 8).strokeBorder(Color.rule, lineWidth: 1.5).frame(height: 40)
+                        .overlay { Image(systemName: "plus").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary) }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).help("Any colour").accessibilityLabel("Any colour")
+                .popover(isPresented: $adding) { picker }
             }
-            DisclosureGroup("Individual colours", isExpanded: $model.showsColorParts) {
+            ForEach(warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(Color.stripe) }
+        }
+        PanelGroup(title: "Each part") {
+            VStack(spacing: 6) {
                 ForEach(ColorPart.allCases) { part in
                     if let c = design.color(part) { row(part, c) }
                 }
             }
-            ForEach(warnings, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary) }
-            Button("Reset to original colours") { model.resetColors() }.buttonStyle(.link).disabled(!model.doc.colorsChanged)
+            Button("Reset all colours") { model.resetColors() }.buttonStyle(PlateButtonStyle()).disabled(!model.doc.colorsChanged)
+        }
+        PanelGroup(title: "Themes", note: model.library.presets.themes.isEmpty ? "Save these colours to use them on other signs." : nil) {
             HStack {
-                Button("Save colours as theme…") { naming = true }.buttonStyle(.link)
+                Button("Save these colours…") { naming = true }.buttonStyle(PlateButtonStyle())
                 Spacer()
                 if !model.library.presets.themes.isEmpty {
-                    Menu("Themes") {
+                    Menu("Use a theme") {
                         ForEach(model.library.presets.themes) { t in Button(t.name) { model.applyTheme(t) } }
                         Divider()
                         Menu("Delete theme") {
@@ -58,8 +58,6 @@ struct ColorSection: View {
                     .fixedSize()
                 }
             }
-        } header: { Text("Colours") } footer: {
-            Text("Railway colours are close matches, not official values. Print a test piece and adjust.").font(.caption).foregroundStyle(.secondary)
         }
         .namePrompt("Save colours as theme", isPresented: $naming, suggestion: "\(model.doc.displayName) colours") { model.saveTheme($0) }
     }
@@ -90,7 +88,7 @@ struct ColorSection: View {
             if model.doc.isChanged(part) {
                 Button { model.resetColor(part) } label: {
                     HStack(spacing: 3) {
-                        Circle().fill(Color.accentColor).frame(width: 6, height: 6)
+                        Circle().fill(Color.stripe).frame(width: 6, height: 6)
                         Image(systemName: "arrow.uturn.backward").font(.caption)
                     }
                 }
@@ -120,13 +118,13 @@ private struct Swatch: View {
 
     var body: some View {
         Button(action: action) {
-            Circle().fill(Color(color)).frame(width: 24, height: 24)
-                .overlay { Circle().strokeBorder(.primary.opacity(0.15), lineWidth: 0.5) }
+            RoundedRectangle(cornerRadius: 8).fill(Color(color)).frame(height: 40)
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.primary.opacity(0.15), lineWidth: 0.5) }
                 .overlay {
-                    if selected { Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(Color(color.printableInk)) }
-                    else if original { Image(systemName: "tram.fill").font(.caption).foregroundStyle(Color(color.printableInk)) }
+                    if selected { Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Color(color.printableInk)) }
+                    else if original { Image(systemName: "tram.fill").foregroundStyle(Color(color.printableInk)) }
                 }
-                .contentShape(Circle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(original ? "Original railway colour" : name)

@@ -1,0 +1,8 @@
+municipalities.topo.json
+  National Land Numerical Information, administrative areas (N03), 2021. Ministry of Land, Infrastructure, Transport and Tourism, Japan.
+  Simplified and converted by SmartNews Media Research Institute (github.com/smartnews-smri/japan-topography).
+  Free to use, also commercially, as long as the source is credited:
+  国土数値情報（行政区域データ）（国土交通省）を加工して作成
+
+municipality_names.csv
+  Taken from Japan Post's romaji postcode file (KEN_ALL_ROME).

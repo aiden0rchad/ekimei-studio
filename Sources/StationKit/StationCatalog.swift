@@ -29,10 +29,7 @@ public final class StationCatalog: Sendable {
     }
 
     public static func bundled() throws -> StationCatalog {
-        let name = "EkimeiStudio_StationKit.bundle"
-        // Bundle.module traps when its bundle is missing, so look inside a packaged app first.
-        let packaged = Bundle.main.resourceURL.flatMap { Bundle(url: $0.appendingPathComponent(name)) }
-        guard let url = (packaged ?? Bundle.module).url(forResource: "stations", withExtension: "sqlite") else {
+        guard let url = Bundle.stationKit.url(forResource: "stations", withExtension: "sqlite") else {
             throw StationCatalogError.databaseMissing
         }
         return try StationCatalog(databaseURL: url)

@@ -16,6 +16,7 @@ struct EkimeiStudioApp: App {
                     .frame(minWidth: 600, minHeight: 400)
             }
         }
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(Placement.standard)
         .defaultWindowPlacement { _, _ in
             // The window exists by now but isn't shown: the last moment to take charge of its frame.
@@ -67,16 +68,24 @@ struct AppCommands: Commands {
     var model: AppModel?
 
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About Ekimei Studio") {
+                let style = NSMutableParagraphStyle(); style.alignment = .center
+                NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(
+                    string: "Prefecture and city outlines: National Land Numerical Information (administrative areas), MLIT Japan, simplified by SmartNews Media Research Institute.\n国土数値情報（行政区域データ）国土交通省を加工して作成",
+                    attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: style])])
+            }
+        }
         CommandGroup(replacing: .newItem) {
-            Button("New custom sign…") { model?.showsGallery = true }.keyboardShortcut("n")
+            Button("New sign") { model?.show(.station) }.keyboardShortcut("n")
+            Button("New sign with your own words") { model?.startCustom(.jrWest) }.keyboardShortcut("n", modifiers: [.command, .shift])
             Divider()
             Button("Save to My signs") { model?.saveSign() }.keyboardShortcut("s").disabled(onSheet)
             Button("Add to print sheet") { model?.addCurrentToSheet() }.keyboardShortcut("a", modifiers: [.command, .shift]).disabled(onSheet)
             Divider()
-            Button("Export…") { model?.showsExport = true }.keyboardShortcut("e").disabled(onSheet && model?.library.sheet.items.isEmpty != false)
+            Button("Export…") { model?.export() }.keyboardShortcut("e").disabled(onSheet && model?.library.sheet.items.isEmpty != false)
         }
         CommandGroup(replacing: .help) {}
-        SidebarCommands()
         CommandGroup(replacing: .undoRedo) {
             // One undo history for the sign, text fields included.
             let manager = model?.undoCount == nil ? nil : model?.undoManager
@@ -84,10 +93,19 @@ struct AppCommands: Commands {
             Button(manager?.redoMenuItemTitle ?? "Redo") { undo(redo: true) }.keyboardShortcut("z", modifiers: [.command, .shift])
         }
         CommandGroup(after: .textEditing) {
-            Button("Find station") { model?.searchRequest += 1 }.keyboardShortcut("f")
+            Button("Find station") { model?.show(.station); model?.searchRequest += 1 }.keyboardShortcut("f")
         }
-        CommandGroup(after: .sidebar) {
-            Button("Show or hide inspector") { model?.settings.inspector.toggle() }.keyboardShortcut("i", modifiers: [.command, .option])
+        CommandGroup(before: .sidebar) {
+            ForEach(Step.allCases) { step in
+                Button(step.name) { model?.show(step) }.keyboardShortcut(KeyEquivalent(Character("\(step.rawValue + 1)")))
+            }
+            Divider()
+            Button("Next step") { if let next = model?.step.next { model?.show(next) } }.keyboardShortcut("]").disabled(model?.isMakingSign != true || model?.step.next == nil)
+            Button("Previous step") { if let back = model?.step.previous { model?.show(back) } }.keyboardShortcut("[").disabled(model?.isMakingSign != true || model?.step.previous == nil)
+            Divider()
+            Button("My signs") { model?.go(to: .mySigns) }
+            Button("Print sheet") { model?.go(to: .sheet) }
+            Divider()
         }
         CommandMenu("Sign") {
             Button("Swap directions") { model?.swapDirections() }.keyboardShortcut("f", modifiers: [.command, .shift]).disabled(onSheet)
@@ -96,7 +114,7 @@ struct AppCommands: Commands {
             Button("Go to station on the left") { move(.left) }.keyboardShortcut(.leftArrow).disabled(onSheet)
             Button("Go to station on the right") { move(.right) }.keyboardShortcut(.rightArrow).disabled(onSheet)
             Divider()
-            Button(model?.asPrinted == true ? "Show front" : "Show as printed") { model?.asPrinted.toggle() }.keyboardShortcut("m", modifiers: [.command, .shift])
+            Button(model?.asPrinted == true ? "Show how it’s built" : "Show the file as printed") { model?.show(.print); model?.asPrinted.toggle() }.keyboardShortcut("m", modifiers: [.command, .shift])
         }
     }
 

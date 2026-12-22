@@ -3,9 +3,6 @@ import SignKit
 import SwiftUI
 
 extension Color {
-    /// What signs lie on: the system's under-page grey, softened so white signs stand out without the window turning dark.
-    static let table = Color(nsColor: .underPageBackgroundColor).mix(with: Color(nsColor: .windowBackgroundColor), by: 0.6)
-
     init(_ c: RGB) { self.init(.sRGB, red: c.r, green: c.g, blue: c.b) }
 }
 
@@ -25,38 +22,6 @@ struct LineDot: View {
         Circle().fill(Color(color)).frame(width: size, height: size)
             .overlay { Circle().strokeBorder(.primary.opacity(0.18), lineWidth: 0.5) }
             .accessibilityHidden(true)
-    }
-}
-
-/// Wraps rows and centres them.
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 6
-
-    private func rows(_ width: CGFloat, _ subviews: Subviews) -> [[(Int, CGSize)]] {
-        var rows: [[(Int, CGSize)]] = [], x: CGFloat = 0
-        for i in subviews.indices {
-            let s = subviews[i].sizeThatFits(.unspecified)
-            if rows.isEmpty || x + s.width > width { rows.append([]); x = 0 }
-            rows[rows.count - 1].append((i, s)); x += s.width + spacing
-        }
-        return rows
-    }
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let r = rows(proposal.width ?? .infinity, subviews)
-        let width = r.map { $0.reduce(0) { $0 + $1.1.width } + CGFloat($0.count - 1) * spacing }.max() ?? 0
-        return CGSize(width: width, height: r.reduce(0) { $0 + ($1.map(\.1.height).max() ?? 0) } + CGFloat(max(0, r.count - 1)) * spacing)
-    }
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for row in rows(bounds.width, subviews) {
-            let height = row.map(\.1.height).max() ?? 0
-            var x = bounds.midX - (row.reduce(0) { $0 + $1.1.width } + CGFloat(row.count - 1) * spacing) / 2
-            for (i, s) in row {
-                subviews[i].place(at: CGPoint(x: x, y: y + (height - s.height) / 2), proposal: ProposedViewSize(s))
-                x += s.width + spacing
-            }
-            y += height + spacing
-        }
     }
 }
 
@@ -81,11 +46,12 @@ struct NumberField: View {
                 if let live, let v = SizeMath.parse(t), range?.contains(v) ?? true { live(v) }
             })
             .labelsHidden()
-            .textFieldStyle(.roundedBorder)
+            .textFieldStyle(.plain)
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
-            .frame(width: width)
             .focused($focused)
+            .padding(.horizontal, 9).frame(width: width, height: 30)
+            .well(focused: focused)
             .onSubmit(settle)
             .onChange(of: focused) { _, on in if !on { settle() } }
             .accessibilityLabel(label)
@@ -116,10 +82,11 @@ struct HexField: View {
             if digits.count == 6, let c = RGB(hex: t) { commit(c) }
         })
         .labelsHidden()
-        .textFieldStyle(.roundedBorder)
+        .textFieldStyle(.plain)
         .font(.callout.monospaced())
-        .frame(width: 74)
         .focused($focused)
+        .padding(.horizontal, 8).frame(width: 78, height: 28)
+        .well(focused: focused)
         .onSubmit { draft = nil }
         .onChange(of: focused) { _, on in if !on { draft = nil } }
         .accessibilityLabel("\(label) hex code")

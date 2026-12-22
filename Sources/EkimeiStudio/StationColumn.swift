@@ -2,26 +2,6 @@ import SignKit
 import StationKit
 import SwiftUI
 
-/// The middle column: whatever helps to pick the next sign.
-struct ContentColumn: View {
-    @Bindable var model: AppModel
-
-    var body: some View {
-        if !model.query.trimmingCharacters(in: .whitespaces).isEmpty {
-            SearchColumn(model: model)
-        } else {
-            switch model.place {
-            case .custom: LayoutColumn(model: model)
-            case .mySigns: MySignsColumn(model: model)
-            case .sheet: SheetColumn(model: model)
-            case let .prefecture(id) where model.prefectureLine == nil: PrefectureColumn(model: model, prefecture: id)
-            case .line, .prefecture:
-                if let line = model.listedLine { LineColumn(model: model, line: line).id(line.id) }
-            }
-        }
-    }
-}
-
 // MARK: - One line as a diagram
 
 struct LineColumn: View {
@@ -37,12 +17,12 @@ struct LineColumn: View {
                 ForEach(Array(stations.enumerated()), id: \.element.id) { i, station in
                     StationRow(station: station, color: line.color, first: i == 0 && !line.isLoop, last: i == stations.count - 1 && !line.isLoop)
                         .tag(station.id)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+                        .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
                         .listRowSeparator(.hidden)
                 }
                 if line.isLoop { LoopCaption() }
             }
-            .listStyle(.inset)
+            .panelList()
             .environment(\.defaultMinListRowHeight, 1)
             .focused($focused)
             .safeAreaInset(edge: .top, spacing: 0) { header }
@@ -58,12 +38,8 @@ struct LineColumn: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if case let .prefecture(p) = model.place, let prefecture = model.catalog.prefectures.first(where: { $0.id == p }) {
-                Button { model.openPrefectureLine(nil) } label: { Label(prefecture.nameEn, systemImage: "chevron.left") }
-                    .buttonStyle(.borderless).padding(.bottom, 4)
-            }
             HStack(alignment: .firstTextBaseline) {
-                Text(model.outline.name(line)).font(.headline).lineLimit(2)
+                Text(model.outline.name(line)).font(.sign(17)).lineLimit(2)
                 Spacer(minLength: 4)
                 Menu {
                     Button("Add every station to print sheet", systemImage: "rectangle.stack.badge.plus") { model.addLineToSheet(line) }
@@ -72,12 +48,33 @@ struct LineColumn: View {
                     .help("Line actions").accessibilityLabel("Line actions")
             }
             Text("\(model.outline.detail(line)) · \(model.catalog.operatorBy(id: line.operatorID)?.shortEn ?? "") · \(stations.count) stations")
-                .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+            if model.station?.lineID == line.id, !model.alsoHere.isEmpty { transfers }
         }
-        .padding(.horizontal, 16).padding(.vertical, 8)
+        .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        .background(Color.panel)
+        .overlay(alignment: .bottom) { Divider().overlay(Color.rule) }
+    }
+}
+
+private extension LineColumn {
+    /// Other lines at this station, to change to.
+    var transfers: some View {
+        Menu {
+            ForEach(model.alsoHere) { s in
+                if let other = model.catalog.lineBy(id: s.lineID) { Button(other.name.romaji) { model.select(s) } }
+            }
+        } label: {
+            HStack(spacing: 7) {
+                HStack(spacing: -3) { ForEach(model.alsoHere.prefix(6)) { s in if let other = model.catalog.lineBy(id: s.lineID) { LineDot(color: other.color, size: 12) } } }
+                Text("\(model.alsoHere.count) other line\(model.alsoHere.count == 1 ? "" : "s") at \(model.station?.name.romaji ?? "")")
+                Image(systemName: "chevron.down").font(.caption.bold()).foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button).buttonStyle(.plain).padding(.top, 6)
+        .help("Each line has its own sign here")
     }
 }
 
@@ -132,29 +129,6 @@ private struct StationRow: View {
     private var hairline: some View { Rectangle().fill(.primary.opacity(0.18)).frame(width: 0.5) }
 }
 
-// MARK: - Lines in a prefecture
-
-struct PrefectureColumn: View {
-    @Bindable var model: AppModel
-    var prefecture: Int
-
-    var body: some View {
-        let lines = model.catalog.lines(prefecture: prefecture)
-        let railways = model.catalog.operators.filter { o in lines.contains { $0.operatorID == o.id } }
-        List(selection: Binding<Int?> { nil } set: { model.openPrefectureLine($0) }) {
-            ForEach(railways) { railway in
-                Section(railway.shortEn) {
-                    ForEach(lines.filter { $0.operatorID == railway.id }) { line in
-                        LineRow(line: line, title: model.outline.name(line), subtitle: model.outline.detail(line)).tag(line.id)
-                    }
-                }
-            }
-        }
-        .listStyle(.inset)
-        .id(prefecture)
-    }
-}
-
 // MARK: - Search
 
 struct SearchColumn: View {
@@ -189,7 +163,7 @@ struct SearchColumn: View {
                 }
             }
         }
-        .listStyle(.inset)
+        .panelList()
         .overlay {
             if groups.isEmpty, searched == model.query { ContentUnavailableView.search(text: model.query) }
         }

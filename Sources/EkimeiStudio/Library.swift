@@ -177,7 +177,6 @@ struct Settings: Codable, Equatable {
     var cutLine = false
     var sheetPerSign = true
     var byRegion = false
-    var inspector = true
     var longVowels: [Int: Bool] = [:]  // by operator, only where the person chose
     var lockRatio = false
     var sizeByRatio = false

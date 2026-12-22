@@ -54,6 +54,14 @@ import StationKit
 
     func groupID(operatorID: Int) -> String? { groups.first { $0.railways.contains { $0.id == operatorID } }?.id }
 
+    /// One look of every kind: a real railway's where there is one, otherwise the layout's own example.
+    lazy var kinds: [LookOption] = TemplateID.allCases.map { t in
+        if let look = looks.lazy.flatMap(\.looks).flatMap(\.looks).first(where: { $0.template == t }) { return LookOption(id: t.rawValue, look: look, name: t.displayName) }
+        let d = t.defaultDesign
+        return LookOption(id: t.rawValue, look: Look(name: t.displayName, template: t, palette: d.palette, mark: d.mark, lead: d.lead, showsNumber: d.showsNumber,
+                                                     badgeShape: d.number?.shape, badgeColor: d.number?.color))
+    }
+
     lazy var looks: [LookGroup] = groups.map { group in
         LookGroup(id: group.id, looks: group.railways.map { r in
             var seen: [Look] = []
@@ -69,4 +77,12 @@ import StationKit
             return RailwayLook(id: r.id, name: r.railway.shortEn, looks: seen)
         }.filter { !$0.looks.isEmpty })
     }
+}
+
+/// A look to choose from a picture.
+struct LookOption: Identifiable {
+    var id: String
+    var look: Look
+    var name: String
+    init(id: String, look: Look, name: String? = nil) { self.id = id; self.look = look; self.name = name ?? look.name }
 }

@@ -39,7 +39,7 @@ import SwiftUI
         let catalog = try timed("open database", limit: 1500) { try StationCatalog.bundled() }
         let model = timed("start model", limit: 1000) { AppModel(catalog: catalog, library: Library(folder: folder), defaults: nil) }
 
-        placement(); stations(model); editing(model); colours(model); looks(model); custom(model); sizes(model)
+        placement(); stations(model); editing(model); colours(model); looks(model); steps(model); await railMaps(model); custom(model); sizes(model)
         try storage(model, folder); try sheet(model); try export(model, folder); speed(model)
         try await keyboard(catalog, folder)
     }
@@ -80,8 +80,6 @@ import SwiftUI
         m.setNeighbor(.left, 1, .end); m.setNeighbor(.left, 0, .end)
         check(m.doc.design.left.isEmpty && m.artwork.regions[.left] == nil, "end of line leaves the side empty")
         m.revert()
-        m.go(to: .prefecture(18)); m.openPrefectureLine(1009)
-        check(m.station?.prefecture == 18, "a line opened from Fukui Prefecture starts in Fukui Prefecture")
         m.select(id: 100922)
     }
 
@@ -169,6 +167,80 @@ import SwiftUI
         check(m.doc.design.template == .jrWest, "revert takes the look off")
         m.applyLook(m.library.presets.looks[0].look)
         check(m.doc.design.template == .hankyu, "a saved look can be applied"); m.revert()
+    }
+
+    // MARK: The steps
+
+    private static func steps(_ m: AppModel) {
+        m.show(.station)
+        for step in Step.allCases.dropFirst() { m.show(m.step.next!); check(m.step == step && m.isMakingSign, "next stop: \(step.name)") }
+        check(m.step.next == nil, "Print is the last stop")
+        m.go(to: .sheet); check(!m.isMakingSign, "the print sheet is off the line")
+        m.show(.look); check(m.isMakingSign && m.step == .look && m.place == .line(m.line!.id), "a stop leads back from the print sheet to the same sign")
+        m.go(to: .mySigns); m.go(to: m.signPlace); check(m.isMakingSign && m.step == .look, "My signs goes back to the same step")
+        m.focus(.kana); check(m.step == .words && m.focusRequest == .kana, "clicking the reading on the sign opens Words")
+        m.focus(.markText); check(m.step == .look && m.lookTab == .type, "clicking the mark opens Look")
+        m.focusRequest = nil
+        m.show(.words); m.export(); check(m.step == .print && m.exportRequest == 0, "Export goes to the last step first")
+        m.makeOwnSign(); check(m.doc.isCustom && m.step == .words, "writing your own sign starts at Words")
+        m.select(id: 100922); m.show(.look)
+        let options = m.lookOptions
+        check(Set(options.map(\.id)).count == options.count && options.count >= 30, "\(options.count) looks to choose from")
+        check(options.filter(m.wears).map(\.id) == ["own"], "the station's own look is the one marked")
+        for o in options { m.wear(o); if options.filter(m.wears).map(\.id) != [o.id] { check(false, "\(o.name) is marked once chosen: \(options.filter(m.wears).map(\.id))") }
+            if m.doc.design.drawingKey != { var d = m.preview(o); d.size = m.doc.design.size; return d.drawingKey }() { check(false, "\(o.name) looks like its picture") } }
+        m.wear(options[0]); check(!m.doc.isEdited, "the station's own look takes the others off")
+        m.show(.station)
+
+        let world = timed("map of Japan", limit: 1500) { MapWorld(m.catalog) }, all = m.catalog.lines.flatMap { m.catalog.stations(lineID: $0.id) }
+        check(world.groups.values.reduce(0) { $0 + $1.stations.count } == all.count && world.tracks.count == m.catalog.lines.count, "the map has every station and line")
+        check(world.tracks.allSatisfy { !$0.path.isEmpty || m.catalog.stations(lineID: $0.id).count < 2 }, "every line is drawn")
+        check(all.allSatisfy { ($0.prefecture == 47) == MapWorld.okinawa.contains(MapWorld.point($0)) }, "Okinawa, and nothing else, is in its box")
+        check(world.prefectures.count == 47 && world.prefectures.allSatisfy { !$0.near.isEmpty && !$0.far.isEmpty && !$0.bounds.isNull && $0.stations > 0 }, "47 prefectures with an outline and stations")
+        check(all.allSatisfy { s in world.cityOf[s.id].flatMap { world.cities[$0] }?.prefecture == s.prefecture }, "every station is in a city of its own prefecture")
+        check(world.groups.values.allSatisfy { world.cities[$0.city]?.groups.contains($0.id) == true }, "every station can be reached by prefecture and city")
+        for p in world.prefectures { if !(world.citiesByPrefecture[p.id] ?? []).contains(where: { id in let c = world.cities[id]!; return world.city(at: c.label)?.id == id }) { check(false, "\(p.name.romaji) can be clicked") } }
+        check(world.city(at: MapWorld.point(m.catalog.stationBy(id: 1130205)!))?.name.romaji == "Shibuya", "a click on Shibuya Station lands in Shibuya")
+        let room = CGSize(width: 900, height: 700)
+        var cam = MapCamera.fitting(world.country, in: room, insets: EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))
+        check(world.groups.values.allSatisfy { CGRect(origin: .zero, size: room).contains(cam.screen($0.point, room)) }, "all of Japan fits")
+        let p = CGPoint(x: 500, y: 300), before = cam.world(p, room)
+        cam.zoom(by: 2, at: p, room)
+        check(abs(cam.world(p, room).x - before.x) < 1e-6 && abs(cam.world(p, room).y - before.y) < 1e-6, "zooming keeps the place under the pointer")
+    }
+
+    /// Rail maps all over the country, and what must be true of each.
+    private static func railMaps(_ m: AppModel) async {
+        await m.loadMap()
+        guard let world = m.world else { check(false, "the map loads"); return }
+        m.showMap(.prefecture(26)); check(m.finder == .areas && m.mapLevel == .prefecture(26), "a prefecture opens with its cities beside it")
+        m.showMap(.city(26100)); check(world.cities[26100]?.name.romaji == "Kyoto" && world.cities[26100]!.groups.count > 80, "a big city is one place")
+        m.select(group: world.groups.values.first { $0.name.kanji == "京都" }!.id)
+        check(m.mapLevel == .rail && m.stationCity?.id == 26100, "choosing a station opens its rail map")
+        m.select(id: 100922)
+
+        let every = m.catalog.lines.flatMap { m.catalog.stations(lineID: $0.id) }, some = [1130208, 1130205, 100922, 2800111, 9961810].compactMap(m.catalog.stationBy) + stride(from: 0, to: every.count, by: 260).map { every[$0] }
+        let clock = ContinuousClock(), network = world.network
+        let results = await withTaskGroup(of: (Station, RailMap, Double).self) { g in
+            for s in some { g.addTask { let start = clock.now, map = RailMap(network, around: s.groupID, line: s.lineID); return (s, map, Double((clock.now - start).components.attoseconds) / 1e15 + Double((clock.now - start).components.seconds) * 1000) } }
+            var all: [(Station, RailMap, Double)] = []; for await r in g { all.append(r) }; return all
+        }
+        var straight = 0, tracks = 0, crossed = 0, names = 0
+        for (s, map, _) in results {
+            let what = "\(s.name.romaji), \(network.lines[s.lineID]!.name.romaji)"
+            if map.stop(s.groupID) == nil { check(false, "\(what) is on its own map") }
+            if Set(map.stops.map(\.group)).count != map.stops.count { check(false, "\(what): a station appears twice") }
+            if !map.stops.allSatisfy({ $0.at.x.isFinite && $0.at.y.isFinite }) || !map.bounds.width.isFinite { check(false, "\(what): a station is nowhere") }
+            for e in map.edges { for (a, b) in zip(e.path, e.path.dropFirst()) {
+                let d = b - a; if abs(d.x) > 0.01, abs(d.y) > 0.01, abs(abs(d.x) - abs(d.y)) > 0.01 { check(false, "\(what): a track at an odd angle \(d)") }
+            } }
+            if m.catalog.stations(lineID: s.lineID).count > 1, map.edges.allSatisfy({ !$0.lines.contains(s.lineID) }) { check(false, "\(what): its line is missing") }
+            tracks += map.edges.count; straight += map.edges.filter { $0.path.count == 2 }.count
+            for (i, a) in map.stops.enumerated() { for b in map.stops[(i + 1)...] { names += 1; if abs(a.at.x - b.at.x) < a.half.x + b.half.x, abs(a.at.y - b.at.y) < a.half.y + b.half.y { crossed += 1 } } }
+        }
+        let times = results.map(\.2).sorted()
+        check(true, "\(results.count) rail maps, \(straight) of \(tracks) stretches without a bend, \(crossed) stations touching another")
+        check(times.last! < 3000, String(format: "rail maps: median %.0f ms, worst %.0f ms, side by side", times[times.count / 2], times.last!))
     }
 
     // MARK: Custom signs and sizes
@@ -359,6 +431,9 @@ import SwiftUI
 
     private static func keyboard(_ catalog: StationCatalog, _ folder: URL) async throws {
         let model = AppModel(catalog: catalog, library: Library(folder: folder.appending(path: "keys")), defaults: nil)
+        check(model.finder == .famous && model.step == .station, "the first launch opens on famous stations")
+        model.finder = .line
+        await model.loadMap()
         let window = SnapshotRunner.stage(model)
         try await Task.sleep(for: .seconds(1.5))
         func tables(_ v: NSView) -> [NSTableView] { (v as? NSTableView).map { [$0] } ?? v.subviews.flatMap(tables) }
@@ -379,13 +454,32 @@ import SwiftUI
         try await press(126, NSUpArrowFunctionKey); try await press(126, NSUpArrowFunctionKey)
         check(model.doc.displayName == "Awaraonsen", "Up arrow twice: \(model.doc.displayName)")
 
+        // The mouse, all the way from Japan to a rail map.
+        guard let world = model.world else { check(false, "the map is ready"); return }
+        func click(_ at: CGPoint) async throws {
+            guard let v = SnapshotRunner.mapInput(in: window), let c = JapanMap.camera(model.mapLevel, world, v.bounds.size) else { check(false, "found the map"); return }
+            let p = v.convert(c.screen(at, v.bounds.size), to: nil)
+            guard window.contentView?.superview?.hitTest(p) === v else { check(false, "the map is on top at \(p)"); return }
+            // Straight to the view: a window behind the desktop belongs to an inactive app, where AppKit swallows the first click.
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let e = NSEvent.mouseEvent(with: type, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+                if type == .leftMouseDown { v.mouseDown(with: e) } else { v.mouseUp(with: e) }
+            }
+            try await Task.sleep(for: .seconds(1.2))
+        }
+        let goal = world.groups.values.first { $0.name.kanji == "宇治" }!, city = world.cities[goal.city]!
+        model.showMap(.country); try await Task.sleep(for: .seconds(1.2))
+        try await click(world.prefecture(26)!.label); check(model.mapLevel == .prefecture(26), "clicking Kyoto on the map of Japan opens Kyoto: \(model.mapLevel)")
+        try await click(city.label); check(model.mapLevel == .city(city.id), "clicking \(city.name.romaji) opens the city: \(model.mapLevel)")
+        try await click(goal.point); check(model.mapLevel == .rail && model.station?.groupID == goal.id && model.finder == .line, "clicking \(goal.name.romaji) opens its rail map: \(model.doc.displayName)")
+
         // Frame times while a long line changes station and scrolls.
         let long = catalog.lines.map(\.id).max { catalog.stations(lineID: $0).count < catalog.stations(lineID: $1).count }!
         model.go(to: .line(long))
         try await Task.sleep(for: .seconds(1))
         let stations = catalog.stations(lineID: long), clock = ContinuousClock()
-        for inspector in [false, true] {
-            model.settings.inspector = inspector
+        for step in Step.allCases {
+            model.show(step)
             try await Task.sleep(for: .seconds(1))
             var times: [Double] = []
             for s in stations.prefix(60) {
@@ -396,7 +490,7 @@ import SwiftUI
                 try await Task.sleep(for: .milliseconds(5))
             }
             times.sort()
-            check(times[30] < 80, String(format: "60 stations in the window, inspector \(inspector ? "shown" : "hidden"): median %.1f ms, worst %.1f ms", times[30], times[59]))
+            check(times[30] < 80, String(format: "60 stations in the window, step \(step.name): median %.1f ms, worst %.1f ms", times[30], times[59]))
         }
         window.orderOut(nil)
     }

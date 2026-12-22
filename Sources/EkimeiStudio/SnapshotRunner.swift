@@ -50,6 +50,7 @@ import SwiftUI
         let catalog = try StationCatalog.bundled()
         let model = AppModel(catalog: catalog, library: Library(folder: temporary), defaults: nil)
 
+        await model.loadMap()
         let window = stage(model)
 
         func shoot(_ name: String, wait: Double = 0.9, size: CGSize = CGSize(width: 1320, height: 820)) async throws {
@@ -69,87 +70,89 @@ import SwiftUI
         }
         func station(_ id: Int) { model.select(id: id) }
 
-        if want("default") { try await shoot("default", wait: 2) }
-        if want("shinjuku-yamanote") { station(1130208); try await shoot("shinjuku-yamanote") }
-        if want("smallest-window") { try await shoot("smallest-window", size: CGSize(width: 1040, height: 640)) }
-        if want("metro") { station(2800111); try await shoot("metro") }
-        if want("search") { model.query = "shinj"; try await shoot("search"); model.query = "" }
-        if want("search-empty") { model.query = "zzzz"; try await shoot("search-empty"); model.query = "" }
-        station(100922)
-        if want("prefecture") { model.settings.byRegion = true; model.go(to: .prefecture(18)); try await shoot("prefecture"); model.settings.byRegion = false }
-        if want("gallery") { model.showsGallery = true; try await shoot("gallery", wait: 2); model.showsGallery = false; try await Task.sleep(for: .seconds(0.6)) }
-        if want("custom") {
+        // Every state sets up what it needs, so any of them can be taken alone.
+        if want("map-country") { try await shoot("map-country", wait: 2) }
+        func on(_ step: Step, _ id: Int = 100922) { station(id); model.show(step) }
+        if want("station-line") { on(.station, 1130208); model.finder = .line; try await shoot("station-line", wait: 2) }
+        if want("station-fukui") { on(.station, 2800111); station(100922); model.finder = .line; try await shoot("station-fukui", wait: 2) }
+        if want("station-railways") { on(.station, 2800111); model.finder = .railways; try await shoot("station-railways", wait: 1.6) }
+        if want("map-region") { model.showMap(.prefecture(26)); try await shoot("map-kyoto", wait: 1.8) }
+        if want("map-prefecture") { on(.station, 1130208); model.showMap(.prefecture(13)); try await shoot("map-prefecture", wait: 1.8) }
+        if want("map-city") { on(.station, 1130208); model.showMap(.city(13104)); try await shoot("map-city", wait: 1.8) }
+        if want("map-hover"), let world = model.world {
+            func hover(_ level: MapLevel, _ at: CGPoint) async throws {
+                model.showMap(level); try await Task.sleep(for: .seconds(1.6))
+                if let v = mapInput(in: window), let c = JapanMap.camera(level, world, v.bounds.size) { v.input?.moved(c.screen(at, v.bounds.size)) }
+            }
+            try await hover(.country, world.prefecture(1)!.label); try await shoot("hover-country")
+            try await hover(.prefecture(26), world.cities[26100]!.label); try await shoot("hover-prefecture")
+        }
+        if want("map-okinawa") { model.showMap(.prefecture(47)); try await shoot("map-okinawa", wait: 1.8) }
+        for (name, id) in [("rail-shibuya", 1130205), ("rail-fukui", 100922), ("rail-ginza", 2800111), ("rail-umeda", 9961810), ("rail-shinjuku", 1130208), ("rail-otaru", 1110315)] where want(name) {
+            on(.station, id); model.finder = .line; try await shoot(name, wait: 2.5)
+        }
+        if want("search") { on(.station); model.query = "shinj"; try await shoot("search"); model.query = "zzzz"; try await shoot("search-empty"); model.query = "" }
+        if want("words") { on(.words); try await shoot("words") }
+        if want("words-shinjuku") { on(.words, 1130208); try await shoot("words-shinjuku") }
+        if want("words-own") {
             model.startCustom(.tokyoMetro)
             model.edit("Edit") { $0.design.name.kanji = "San Francisco"; $0.design.left[0].name.kanji = "Millbrae"; $0.design.right[0].name.kanji = "Oakland" }
-            try await shoot("custom", wait: 1.5)
+            try await shoot("words-own"); model.show(.look); try await shoot("look-own", wait: 2)
+            model.show(.station); model.finder = .line; try await shoot("station-own")
         }
-        station(100922)
-        if want("export") { model.showsExport = true; try await shoot("export", wait: 1.2); model.showsExport = false; try await Task.sleep(for: .seconds(0.6)) }
-        if want("long-jrwest") { model.setSizeChoice(.long); try await shoot("long-jrwest") }
-        if want("long-shinjuku") { model.setSizeChoice(.long); station(1130208); try await shoot("long-shinjuku"); station(100922) }
-        if want("print-sheet-empty") { model.go(to: .sheet); try await shoot("print-sheet-empty") }
-        if want("print-sheet") || want("my-signs") {
+        if want("look") { on(.look); model.lookTab = .style; try await shoot("look", wait: 2) }
+        if want("look-colour") { on(.look); model.lookTab = .colour; model.setMainColor(ColorControls.ready[0].color); try await shoot("look-colour"); model.revert() }
+        if want("look-type") { on(.look, 2800111); model.lookTab = .type; try await shoot("look-type", wait: 1.2) }
+        if want("size") { on(.size); try await shoot("size") }
+        if want("size-long") { on(.size, 1130208); model.setSizeChoice(.long); try await shoot("size-long"); model.setSizeChoice(.magnet) }
+        if want("size-custom") {
+            on(.size); model.setSizeChoice(.custom); model.settings.sizeByRatio = true
+            model.setSize(SizeMath.fit(ratio: 3.5, .width, 180, corner: 0).size)
+            try await shoot("size-custom"); model.setSizeChoice(.magnet)
+        }
+        if want("print") { on(.print); try await shoot("print"); model.asPrinted = true; try await shoot("print-file"); model.asPrinted = false }
+        if want("sheet-empty") { model.editSheet("t") { $0.items = [] }; model.go(to: .sheet); try await shoot("sheet-empty") }
+        if want("signs-empty") { model.go(to: .mySigns); try await shoot("signs-empty") }
+        if want("sheet") || want("signs") {
             for (id, choice) in [(100922, SizeChoice.magnet), (1130208, .long), (2800111, .magnet), (9961806, .long), (2500101, .magnet), (1131211, .magnet)] {
                 station(id); model.setSizeChoice(choice); model.addCurrentToSheet(); model.saveSign()
             }
-            model.notice = nil
-        }
-        model.setSizeChoice(.magnet)
-        if want("print-sheet") {
-            let first = model.library.sheet.items[0].id
-            model.editSheet("Quantity") { $0.items[0].count = 9; $0.items[2].count = 4 }
-            model.selectedSheetItem = first
-            model.go(to: .sheet); try await shoot("print-sheet", wait: 1.5)
-        }
-        if want("my-signs") { model.go(to: .mySigns); try await shoot("my-signs") }
-        station(100922)
-        if want("custom-size") {
-            model.setSizeChoice(.custom); model.settings.sizeByRatio = true
-            model.setSize(SizeMath.fit(ratio: 3.5, .width, 120, corner: 0).size)
-            try await scrollInspector(window, to: 1); try await shoot("custom-size")
             model.setSizeChoice(.magnet)
+            model.editSheet("Quantity") { $0.items[0].count = 9; $0.items[2].count = 4 }
+            model.go(to: .sheet); try await shoot("sheet", wait: 1.5)
+            model.go(to: .mySigns); model.notice = Notice(text: "Exported", reveal: [folder]); try await shoot("signs"); model.notice = nil
         }
-        if want("pink") {
-            model.showsColorParts = true
-            model.settings.inspector = false; try await Task.sleep(for: .seconds(0.6)); model.settings.inspector = true
-            model.setMainColor(ColorSection.ready[0].color)
-            try await Task.sleep(for: .seconds(0.6))
-            try await scrollInspector(window, to: 0.62); try await shoot("pink")
-            model.resetColors()
+        if want("smallest") {
+            let small = CGSize(width: 1040, height: 640)
+            on(.station, 1130208); model.finder = .famous; try await shoot("smallest-station", wait: 1.6, size: small)
+            for step in Step.allCases.dropFirst() { model.show(step); try await shoot("smallest-\(step.name.lowercased())", size: small) }
         }
-        window.appearance = NSAppearance(named: .darkAqua)
-        model.settings.inspector = false; try await Task.sleep(for: .seconds(0.6)); model.settings.inspector = true
-        if want("dark") { try await shoot("dark", wait: 1.5) }
-        if want("dark-shinjuku") { station(1130208); try await shoot("dark-shinjuku") }
+        if want("dark") {
+            window.appearance = NSAppearance(named: .darkAqua)
+            on(.station, 1130208); model.finder = .line; try await shoot("dark-station", wait: 2)
+            on(.words); try await shoot("dark-words"); model.show(.look); model.lookTab = .colour; try await shoot("dark-look"); model.show(.size); try await shoot("dark-size")
+        }
         window.orderOut(nil)
+    }
+
+    /// The map's own view, which takes the mouse.
+    static func mapInput(in window: NSWindow) -> MapInput.View? {
+        func find(_ v: NSView) -> MapInput.View? { v as? MapInput.View ?? v.subviews.lazy.compactMap(find).first }
+        return window.contentView.flatMap(find)
     }
 
     /// The app's main view in a window nobody sees.
     static func stage(_ model: AppModel) -> StageWindow {
         let host = NSHostingController(rootView: AnyView(MainView(model: model).environment(\.controlActiveState, .key)))
-        host.sceneBridgingOptions = [.toolbars, .title]
         let window = StageWindow(contentRect: NSRect(x: 0, y: 0, width: 1320, height: 820), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-        window.toolbarStyle = .unified
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
         window.contentViewController = host
         window.appearance = NSAppearance(named: .aqua)
         Backstage.hide(window)
         window.place(Placement.standard)
         window.orderFrontRegardless()
         return window
-    }
-
-    /// Scrolls the rightmost scroll view, as a fraction of its length.
-    private static func scrollInspector(_ window: NSWindow, to fraction: Double) async throws {
-        try await Task.sleep(for: .seconds(0.4))
-        func all(_ v: NSView) -> [NSScrollView] { (v as? NSScrollView).map { [$0] } ?? v.subviews.flatMap(all) }
-        guard let root = window.contentView, let scroll = all(root).max(by: { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX }),
-              let document = scroll.documentView else { return }
-        for _ in 0..<3 {
-            let y = max(0, document.frame.height - scroll.contentView.bounds.height) * fraction
-            scroll.contentView.scroll(to: NSPoint(x: 0, y: document.isFlipped ? y : document.frame.height - scroll.contentView.bounds.height - y))
-            scroll.reflectScrolledClipView(scroll.contentView)
-            try await Task.sleep(for: .seconds(0.2))
-        }
     }
 
     /// The window server's own picture, which has toolbars and materials; plain view drawing if that isn't available.

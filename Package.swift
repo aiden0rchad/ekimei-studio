@@ -12,7 +12,7 @@ let package = Package(
         // Pure drawing: SignDesign in, vector artwork out. No UI, no database.
         .target(name: "SignKit"),
         // Read-only station database, and station -> SignDesign mapping.
-        .target(name: "StationKit", dependencies: ["SignKit"], resources: [.copy("Resources/stations.sqlite")]),
+        .target(name: "StationKit", dependencies: ["SignKit"], resources: [.copy("Resources/stations.sqlite"), .copy("Resources/map.json")]),
         .executableTarget(name: "EkimeiStudio", dependencies: ["SignKit", "StationKit"]),
         // Command-line renderer, used for checks and batch jobs.
         .executableTarget(name: "ekimei", dependencies: ["SignKit", "StationKit"]),

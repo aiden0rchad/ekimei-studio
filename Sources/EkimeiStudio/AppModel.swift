@@ -7,7 +7,11 @@ import SwiftUI
 enum Place: Hashable {
     case custom, mySigns, sheet
     case line(Int)
-    case prefecture(Int)
+}
+
+/// How far in the map is: a country to click on, down to the railways around one station.
+enum MapLevel: Hashable {
+    case country, prefecture(Int), city(Int), rail
 }
 
 /// Fields the canvas can send the keyboard to.
@@ -28,8 +32,9 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
 
     // What's on screen
     private(set) var place: Place = .line(0)
-    /// In a prefecture: the line whose stations are listed.
-    private(set) var prefectureLine: Int?
+    private(set) var mapLevel: MapLevel = .country
+    /// Ready a moment after launch.
+    private(set) var world: MapWorld?
     private(set) var doc: SignDocument
     private(set) var artwork: SignArtwork
     /// Lists that depend on the station, worked out once per station.
@@ -38,16 +43,17 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
     private(set) var sheetPages: [[(design: SignDesign, frame: CGRect)]] = []
     private(set) var tooBig: [SheetItem] = []
 
+    private(set) var step: Step = .station
+    var finder: Finder = .line
+    var lookTab: LookTab = .style
     var query = ""
-    var showsGallery = false
-    var showsExport = false
+    /// Goes up when Export is chosen from the menu.
+    var exportRequest = 0
+    /// In the last step: the file itself rather than the layers of the finished piece.
     var asPrinted = false
-    var showsColorParts = false
     var notice: Notice?
     var focusRequest: InspectorField?
     var searchRequest = 0
-    var selectedSign: UUID?
-    var selectedSheetItem: UUID?
 
     /// The ratio when a locked size began to change, so rounding doesn't add up.
     @ObservationIgnored var sizeRatioLock: Double?
@@ -77,7 +83,9 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
             doc = last
         } else if let station = catalog.stationBy(id: 100922) {
             doc = document(for: station, flipped: false)  // first launch: Fukui, Hokuriku Shinkansen
+            finder = .famous
         }
+        if doc.isCustom { finder = .famous }
         artwork = SignRenderer.artwork(for: doc.design)
         showCurrentStation()
         stationChanged()
@@ -103,12 +111,56 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
     var listedLine: Line? {
         switch place {
         case let .line(id): catalog.lineBy(id: id)
-        case .prefecture: prefectureLine.flatMap(catalog.lineBy)
         default: nil
         }
     }
 
     // MARK: Going places
+
+    /// The steps are on screen, rather than My signs or the print sheet.
+    var isMakingSign: Bool { place != .mySigns && place != .sheet }
+    /// Where the current sign belongs, to come back from My signs or the print sheet.
+    var signPlace: Place { station.map { .line($0.lineID) } ?? .custom }
+
+    func show(_ step: Step) {
+        endBurst()
+        if !isMakingSign { place = signPlace }
+        self.step = step
+    }
+
+    /// Takes the person to the control for a part of the sign.
+    func focus(_ field: InspectorField) {
+        if field == .markText { lookTab = .type; show(.look) } else { show(.words) }
+        focusRequest = field
+    }
+
+    func export() {
+        if isMakingSign, step != .print { show(.print) } else { exportRequest += 1 }
+    }
+
+    func loadMap() async {
+        guard world == nil else { return }
+        let catalog = catalog
+        let made = await Task.detached(priority: .userInitiated) { MapWorld(catalog) }.value
+        if world == nil { world = made }
+    }
+
+    /// One level in or out on the map, with the list beside it.
+    func showMap(_ level: MapLevel) {
+        mapLevel = level == .rail && station == nil ? .country : level
+        if level != .rail { finder = .areas; query = "" }
+    }
+
+    /// The city of the current sign.
+    var stationCity: MapWorld.City? { doc.stationID.flatMap { world?.cityOf[$0] }.flatMap { world?.cities[$0] } }
+
+    /// An interchange: on the line that's showing if it stops there, otherwise on its first line.
+    func select(group: Int) {
+        guard let stations = world?.groups[group]?.stations, let first = stations.first else { return }
+        select(stations.first { $0.lineID == station?.lineID } ?? first)
+    }
+
+    func makeOwnSign() { go(to: .custom); show(.words); focusRequest = .name }
 
     func go(to place: Place) {
         endBurst()
@@ -117,29 +169,20 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
             if doc.isCustom, doc.savedID == nil { self.place = .custom } else if let parkedCustom {
                 setDocument(parkedCustom, undo: doc.isEdited ? "Change sign" : nil)
                 self.place = .custom
-            } else { showsGallery = true }
+            } else { startCustom(.jrWest) }
         case let .line(id):
             self.place = place
             openLine(id)
-        case .prefecture:
-            self.place = place
-            prefectureLine = nil
         case .mySigns, .sheet:
             self.place = place
         }
         query = ""
     }
 
-    func openPrefectureLine(_ id: Int?) {
-        prefectureLine = id
-        if let id { openLine(id) }
-    }
-
     /// Keeps the sign in step with the list: the same interchange if this line stops there, otherwise the first station.
     private func openLine(_ id: Int) {
         guard station?.lineID != id else { return }
-        var stations = catalog.stations(lineID: id)
-        if case let .prefecture(p) = place { stations = stations.filter { $0.prefecture == p } }
+        let stations = catalog.stations(lineID: id)
         guard let first = stations.first else { return }
         select(stations.first { $0.groupID == station?.groupID } ?? first)
     }
@@ -147,6 +190,7 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
     func select(id: Int) { if let s = catalog.stationBy(id: id) { select(s) } }
 
     func select(_ new: Station) {
+        mapLevel = .rail
         guard new.id != doc.stationID || doc.savedID != nil else { showCurrentStation(); return }
         endBurst()
         // Keep facing the same way while moving along a line.
@@ -162,11 +206,7 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
     /// Makes the lists show the station the sign belongs to.
     private func showCurrentStation() {
         guard let station else { if place != .mySigns { place = .custom }; return }
-        if case let .prefecture(p) = place, catalog.lines(prefecture: p).contains(where: { $0.id == station.lineID }) {
-            prefectureLine = station.lineID
-        } else {
-            place = .line(station.lineID)
-        }
+        place = .line(station.lineID)
     }
 
     private func stationChanged() {
@@ -222,8 +262,9 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
                                originalLeftIDs: [nil], originalRightIDs: [nil], sizeChoice: settings.sizeChoice)
         setDocument(new, undo: "New custom sign")
         place = .custom
+        if mapLevel == .rail { mapLevel = .country }
         query = ""
-        settings.inspector = true
+        step = .words
         focusRequest = .name
     }
 
@@ -361,6 +402,34 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
         }
     }
 
+    /// This sign as it would look in another layout.
+    func preview(_ option: LookOption) -> SignDesign {
+        var d = doc.design
+        if doc.isCustom {
+            d.template = option.look.template
+            if !doc.colorsChanged {
+                let fresh = Self.blankDesign(option.look.template)
+                d.palette = fresh.palette
+                if d.mark == doc.original.mark { d.mark = fresh.mark }
+            }
+        } else { option.look.apply(to: &d) }
+        d.size = .magnet
+        return d
+    }
+    func wears(_ option: LookOption) -> Bool {
+        doc.design.template == option.look.template && (doc.isCustom || doc.colorBase.palette == option.look.palette)
+    }
+    func wear(_ option: LookOption) { if doc.isCustom { setTemplate(option.look.template) } else { applyLook(option.look) } }
+
+    /// The station's own look first, then one of each kind.
+    var lookOptions: [LookOption] {
+        guard !doc.isCustom else { return outline.kinds }
+        let o = doc.original
+        let own = Look(name: "As at the station", template: o.template, palette: o.palette, mark: o.mark, lead: o.lead, showsNumber: o.showsNumber,
+                       badgeShape: o.number?.shape, badgeColor: o.number?.color)
+        return [LookOption(id: "own", look: own)] + outline.kinds.filter { $0.look.template != o.template || $0.look.palette != o.palette }
+    }
+
     private func fitLongSign(_ d: inout SignDocument) {
         guard d.sizeChoice == .long else { return }
         d.design.size = .long(for: d.design.template, width: d.design.size.width)
@@ -417,7 +486,7 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
         let d = doc.design
         library.presets.looks.append(LookPreset(name: name, template: d.template, palette: d.palette, mark: d.mark, lead: d.lead, showsNumber: d.showsNumber,
                                                 badgeShape: d.number?.shape, badgeColor: d.number?.color, fonts: d.fonts, size: d.size, sizeChoice: doc.sizeChoice))
-        notice = Notice(text: "Saved “\(name)” to Railway look")
+        notice = Notice(text: "Saved “\(name)” to your looks")
     }
 
     // MARK: Size
@@ -468,7 +537,6 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
         library.store(saved)
         doc = d
         library.save(d, "current.json")
-        selectedSign = saved.id
         notice = Notice(text: isNew ? "Saved to My signs" : "Changes saved")
     }
 
@@ -477,7 +545,7 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
         var d = sign.document
         d.savedID = sign.id
         setDocument(d, undo: doc.isEdited ? "Open sign" : nil)
-        selectedSign = sign.id
+        show(.words)
     }
 
     func duplicate(_ sign: SavedSign) {
@@ -549,6 +617,7 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
         setDocument(SignDocument(design: d, original: d, colorBase: d, leftIDs: sides.0, rightIDs: sides.1, originalLeftIDs: sides.0,
                                  originalRightIDs: sides.1, sizeChoice: .custom, title: item.title), undo: "Open sign")
         place = .custom
+        step = .words
     }
 
     private func layoutSheet() {

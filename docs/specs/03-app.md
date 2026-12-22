@@ -15,43 +15,31 @@ macOS 15 deployment target, SDK 26, Swift 6 language mode, Command Line Tools on
 No third-party packages.
 
 ## Look and feel
-Follow the Apple HIG. Use system components, materials, SF Symbols, semantic colours and the system font; standard window toolbar.
-Let the system supply Liquid Glass on macOS 26: no custom blur, gradients, custom button chrome or decorative cards. Light and dark mode.
-The sign is the only colourful object on screen. Use line colours only as small functional cues (dots, the line diagram).
-Text sizes: system styles only. Every icon-only button has a `.help` and an accessibility label. Full keyboard use.
+The app has its own look, taken from the card a station magnet is sold on (`reference/fukui-magnet.jpg`): an indigo stage, an orange stripe, a yellow oval.
+Everything is in `Theme.swift`. Yellow means "you are here" or "do this next" and nothing else. Headings use the Latin face of the signs. Light and dark mode.
+Every icon-only button has a `.help` and an accessibility label. Full keyboard use. Reduce Motion turns the camera moves off.
 Copy: short, sentence case, plain English. No exclamation marks.
 
 ## Window
-`NavigationSplitView` with sidebar, content, detail, plus a trailing `.inspector`. Default 1320x820, min 1000x640.
+A wizard of five steps, drawn as stops on an orange railway line across the top: Station, Words, Look, Size, Print. Any stop can be clicked at any time.
+Left: the stage, with the thing being made. Right: a 396 pt panel with the controls, Back, and "Next: ...". Default 1320x820, min 1040x640.
+"My signs" and "Print sheet" are pages of their own, opened from the header.
 
-**Sidebar** (min 220)
-- Section "Create": "Custom sign" (`square.and.pencil`), "My signs" (`square.stack`), "Print sheet" (`square.grid.2x2`, `.badge` = count)
-- Section "Stations" with a small segmented picker "Railway | Region".
-  - Railway: disclosure groups "JR", "Subways", "Private railways", "Trams and monorails", "Local railways" -> operator -> lines.
-    Classify by operator.kind and JR mark. An operator with one line is a direct row for it.
-  - Region: region -> prefecture. Selecting a prefecture shows its lines grouped by operator in the content column.
-- Line rows: 9pt colour dot, English name, Japanese name secondary. Use `catalog.lineLabel`.
+**Station.** The stage is a map that goes in level by level (`MapLevel`), with a path along the top ("Japan > Tokyo > Shinjuku > Rail map") to go back:
+1. Japan: prefectures light up yellow under the pointer, with name and number of stations. Click to open one.
+2. Prefecture: its cities, towns and wards; those without stations are dimmed and don't open.
+3. City: its stations, on the real course of the lines.
+4. Rail map (`RailMap.swift`): the railways around the station, straightened to level, upright and diagonal lines as on printed maps. About 44 of the nearest
+   stations plus eight stops each way on the sign's own line. Expresses run along the stops they skip; lines of one colour share a stripe. Interchanges are
+   black-edged plates with the station numbers; the sign's station has a red plate; an arrow means the line goes on. Click a station, a number or a line in the
+   key to change to it. The map is redrawn only when the station isn't on it or its line leaves it there.
+The panel has search, and the tabs Famous, This line, Railways and Areas. Areas follows the map and the map follows Areas.
+Outlines come from `Resources/map.json`, built by `scripts/build_map.py`. The data must be credited to MLIT (see the About panel and `data/raw/boundaries/LICENSE`).
 
-**Content column** (min 260)
-- Line selected: the line as a vertical diagram: continuous 4pt line in the line's colour, station dots, English name, kanji secondary,
-  number trailing in monospaced digits. Thin line colours that vanish on the background get a hairline border. Loop lines show a small
-  loop caption at both ends. Header: operator, line name, station count. Up/down arrows move the selection and the sign updates live.
-- Search: `.searchable` in the toolbar, prompt "Station, kana or number". Typing replaces the column with results grouped by station:
-  one row per line it serves, with line dot and operator. Return selects the first.
-- My signs: grid of thumbnails, double-click opens, context menu Duplicate / Rename / Add to print sheet / Delete (with undo).
+**Words, Look, Size, Print.** The sections below say what each control does; they are spread over these steps. Clicking a part of the sign opens its control.
 
-**Detail: the canvas**
-- The sign centred on `Color(nsColor: .underPageBackgroundColor)`, fit with margin, drawn from vector (crisp at any scale), looking like
-  a real acrylic piece: soft contact shadow, 1px inner edge highlight, sharp square corners following the design's own radius. Subtle; no glare streaks.
-- Click a neighbour on the sign -> go to that station (when the design came from the database). Click the name/number/mark/line -> the
-  inspector scrolls to and focuses that field. Pointer turns to a hand and a faint rounded outline shows on hover. Use `SignArtwork.regions`.
-- Under the sign one quiet row: "60 x 40 mm", and a segmented control "Front | As printed". As printed shows the mirrored art.
-- If the station's group has other lines, a row of chips "Also here:" switching line. For a junction with several neighbours on a side,
-  the inspector chooses.
-- Command-Left/Right moves along the line in the direction shown on the sign.
-- Empty state on first launch: don't show one. Open Fukui, Hokuriku Shinkansen (station id 100922).
+The controls, step by step:
 
-**Inspector** (280-340) `Form` with `.formStyle(.grouped)`:
 1. Station: Name, Reading, Romaji, with a "Long vowel marks (Tōkyō)" switch for database stations (default from `Operator.usesLongVowels`; re-derive own and
    neighbour romaji through `catalog.design(for:size:longVowels:)`, leaving hand-edited text alone); Number (symbol, number, code, badge shape); Locality if the template shows it.
 2. Directions: for Left and Right: menu of candidates (previous, next, junction branches, neighbours of the same station on other
@@ -78,24 +66,22 @@ Copy: short, sentence case, plain English. No exclamation marks.
 An edited design shows "Edited" beside the title and a "Revert to original" button. Changing station discards edits only after they've
 been put in the undo stack. Everything supports Undo/Redo.
 
-**Toolbar**: Swap directions (`arrow.left.arrow.right`), Save to My signs (`plus.square.on.square`), Add to print sheet (`rectangle.stack.badge.plus`),
-Export (`square.and.arrow.up`, prominent), inspector toggle. Menu bar equivalents: Cmd-N custom sign, Cmd-S save, Cmd-E export,
-Cmd-Shift-A add to sheet, Cmd-Shift-F swap, Cmd-F search.
+**Menu bar**: Cmd-N new sign, Cmd-Shift-N own words, Cmd-1 to 5 steps, Cmd-[ and Cmd-] back and next, Cmd-S save, Cmd-E export, Cmd-Shift-A add to sheet,
+Cmd-Shift-F swap, Cmd-F search, Cmd-Left/Right along the line.
 
 ## Custom sign
-Opens a gallery sheet: "Start from" thumbnails of every template drawn with a non-Japanese example (e.g. name "San Francisco",
-left "Millbrae", right "Oakland"), pick -> canvas with a blank-but-valid editable design. Fields: main name, second script (optional), Latin
+"Write your own sign" opens Words with a blank-but-valid design; the railway's look is chosen in Look. Fields: main name, second script (optional), Latin
 text (optional), both directions, line name, mark. A custom sign must look right with only a main name and neighbours filled in.
 User presets: "Save look as preset…" stores template, palette, mark, fonts, size; it appears first under "Railway look".
 
 ## Print sheet
-Content column = ordered list of queued signs with quantity steppers, drag to reorder; "Add every station on this line" is in the
-line header's menu. Detail = the 330 x 420 mm bed drawn to scale with signs laid out: columns, rows, gap, margin controls (inspector shows them), page
+Panel = ordered list of queued signs with quantity steppers, drag to reorder; "Add every station to print sheet" is in the
+line header's menu. Stage = the 330 x 420 mm bed drawn to scale with signs laid out: columns, rows, gap, margin controls, page
 count if it overflows. Export writes one PNG per page, or one PNG per sign (default: per sign, as xTool Studio's Batch fill handles tiles). Also
 "Export jig (SVG)": pocket outlines for holding the blanks.
 
-## Export sheet
-A single sheet with preview and:
+## Export (the Print step)
+The stage shows the layers of the finished piece, or the file itself. The panel has:
 - Format: PNG (recommended), PDF, SVG. PNG resolution 720 (default) or 1440 dpi.
 - "Mirror for printing on the back" ON by default. Caption: "Leave mirroring off in xTool Studio, or it will be flipped twice."
 - Bleed: "None (pre-cut blanks)" default, 0.5 mm, 2 mm "(cut after printing)". When bleed > 0, offer "Also save cut line (SVG)".
@@ -114,9 +100,8 @@ Then a save panel; afterwards an unobtrusive "Exported" with "Show in Finder".
 Sign drawing in a `SignView` that uses `Canvas`/`withCGContext`. Render thumbnails off the main actor and cache by design hash.
 Load the catalog once at launch; if it fails, show the error in the window instead of crashing. Don't let views query the catalog in `body` without caching.
 
-Debug aid: if launched with `--snapshot <dir>` the app opens its window at 1320x820, walks through these states, writes a PNG of the window's
-content view for each via `cacheDisplay`/`NSBitmapImageRep`, then quits: default, shinjuku-yamanote, metro, search, custom gallery, export sheet,
-print sheet with 6 signs, Fukui recoloured pink with the Colours section open, dark mode default. It must not read or write the user's real library: use a temporary folder in this mode.
+Debug aid: `--snapshot <dir>` walks through the app's main states behind the desktop, writes a PNG of each, then quits; `--only a,b` takes just those
+(names in `SnapshotRunner.swift`). It must not read or write the user's real library: use a temporary folder in this mode.
 
 ## make_app.sh
 `swift build -c release --disable-sandbox --product EkimeiStudio`, assemble `dist/Ekimei Studio.app` (Info.plist: com.ekimeistudio.app, version 1.0, min 15.0,

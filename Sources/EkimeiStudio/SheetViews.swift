@@ -1,50 +1,93 @@
 import SignKit
 import SwiftUI
 
-/// The queue, in the middle column.
-struct SheetColumn: View {
+/// Several signs printed together: the bed, and what's on it.
+struct SheetPage: View {
     @Bindable var model: AppModel
 
     var body: some View {
-        List(selection: $model.selectedSheetItem) {
-            ForEach(model.library.sheet.items) { item in row(item).tag(item.id) }
-                .onMove { from, to in model.editSheet("Reorder signs") { $0.items.move(fromOffsets: from, toOffset: to) } }
-                .onDelete { at in model.editSheet("Remove sign") { $0.items.remove(atOffsets: at) } }
-        }
-        .listStyle(.inset)
-        .onDeleteCommand { if let id = model.selectedSheetItem { remove(id) } }
-        .overlay {
-            if model.library.sheet.items.isEmpty {
-                ContentUnavailableView("Nothing to print yet", systemImage: "square.grid.2x2",
-                                       description: Text("Open a sign and choose Add to print sheet. A line's menu can add every station at once."))
+        HStack(spacing: 0) {
+            SheetBedView(model: model)
+            StepPanel(title: "Print sheet", intro: "Fill the printer bed with as many signs as fit.") {
+                if model.library.sheet.items.isEmpty {
+                    ContentUnavailableView {
+                        Label("Nothing to print yet", systemImage: "square.grid.2x2")
+                    } description: { Text("Add a sign from the last step, or a whole line at once from its menu.") } actions: {
+                        Button("Add the current sign") { model.addCurrentToSheet() }.buttonStyle(PlateButtonStyle())
+                    }
+                } else {
+                    PanelScroll {
+                        PanelGroup(title: "\(model.library.sheet.total) sign\(model.library.sheet.total == 1 ? "" : "s") on \(model.sheetPages.count) page\(model.sheetPages.count == 1 ? "" : "s")") {
+                            VStack(spacing: 0) { ForEach(model.library.sheet.items) { SheetRow(model: model, item: $0) } }
+                            actions
+                        }
+                        SheetArrangement(model: model)
+                        ExportOptions(model: model, isSheet: true)
+                    }
+                }
+            } footer: {
+                Button { model.go(to: model.signPlace) } label: { Label("Back", systemImage: "arrow.left") }.buttonStyle(PlateButtonStyle()).help("Back to the sign")
+                Spacer()
+                ExportButton(model: model, isSheet: true)
             }
         }
     }
 
-    private func remove(_ id: UUID) { model.editSheet("Remove sign") { $0.items.removeAll { $0.id == id } } }
+    private var actions: some View {
+        HStack {
+            Button("Remove all") { model.editSheet("Remove all signs") { $0.items = [] } }.buttonStyle(PlateButtonStyle())
+            Spacer()
+            if !model.library.presets.themes.isEmpty {
+                Menu("Colour them all") { ForEach(model.library.presets.themes) { t in Button(t.name) { model.applyThemeToSheet(t) } } }.fixedSize()
+            }
+        }
+    }
+}
 
-    private func row(_ item: SheetItem) -> some View {
-        HStack(spacing: 10) {
-            SignThumbnail(design: item.design, box: CGSize(width: 60, height: 40))
+private struct SheetRow: View {
+    @Bindable var model: AppModel
+    var item: SheetItem
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SignThumbnail(design: item.design, box: CGSize(width: 69, height: 46))
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).lineLimit(1)
-                Text(SizeMath.label(item.design.size)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(item.title).fontWeight(.medium).lineLimit(1)
+                Text(SizeMath.label(item.design.size)).font(.callout).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 2)
-            Text("\(item.count)").monospacedDigit()
-            Stepper("Quantity", value: Binding { item.count } set: { n in
-                model.editSheet("Change quantity", key: "count\(item.id)") { s in
-                    if let i = s.items.firstIndex(where: { $0.id == item.id }) { s.items[i].count = min(max(n, 1), 500) }
-                }
-            }, in: 1...500)
-            .labelsHidden()
-            .accessibilityLabel("Quantity of \(item.title)")
+            Button("Remove \(item.title)", systemImage: "trash") { remove() }.labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary).opacity(hovering ? 1 : 0).help("Remove")
+            HStack(spacing: 0) {
+                step("minus", "One fewer") { $0 - 1 }.disabled(item.count <= 1)
+                Text("\(item.count)").fontWeight(.semibold).monospacedDigit().frame(minWidth: 26)
+                step("plus", "One more") { $0 + 1 }.disabled(item.count >= 500)
+            }
+            .background(Color.well, in: .rect(cornerRadius: 7))
+            .accessibilityElement(children: .contain).accessibilityLabel("Quantity of \(item.title), \(item.count)")
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 7)
+        .overlay(alignment: .bottom) { Divider().overlay(Color.rule) }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
         .contextMenu {
             Button("Open as a new sign") { model.openSheetItem(item) }
-            Button("Remove", role: .destructive) { remove(item.id) }
+            Button("Move up") { move(-1) }.disabled(index == 0)
+            Button("Move down") { move(1) }.disabled(index == model.library.sheet.items.count - 1)
+            Button("Remove", role: .destructive) { remove() }
         }
+    }
+
+    private var index: Int? { model.library.sheet.items.firstIndex { $0.id == item.id } }
+    private func remove() { model.editSheet("Remove sign") { $0.items.removeAll { $0.id == item.id } } }
+    private func move(_ by: Int) { if let i = index, model.library.sheet.items.indices.contains(i + by) { model.editSheet("Reorder signs") { $0.items.swapAt(i, i + by) } } }
+    private func step(_ icon: String, _ name: String, _ change: @escaping (Int) -> Int) -> some View {
+        Button(name, systemImage: icon) {
+            model.editSheet("Change quantity", key: "count\(item.id)") { s in
+                if let i = s.items.firstIndex(where: { $0.id == item.id }) { s.items[i].count = min(max(change(s.items[i].count), 1), 500) }
+            }
+        }
+        .labelStyle(.iconOnly).buttonStyle(.plain).frame(width: 28, height: 28).contentShape(Rectangle()).help(name)
     }
 }
 
@@ -59,14 +102,13 @@ struct SheetBedView: View {
         VStack(spacing: 0) {
             if !model.tooBig.isEmpty {
                 Label(tooBigText, systemImage: "exclamationmark.triangle")
-                    .font(.callout).padding(12).frame(maxWidth: .infinity)
-                    .background(.bar).overlay(alignment: .bottom) { Divider() }
+                    .fontWeight(.medium).foregroundStyle(Color.onOval).padding(12).frame(maxWidth: .infinity).background(Color.oval)
             }
             GeometryReader { room in
                 let k = max(0.05, min((room.size.width - 60) / layout.bedWidth, (room.size.height - 48) / layout.bedHeight))
                 ZStack(alignment: .topLeading) {
-                    Rectangle().fill(Color(nsColor: .textBackgroundColor)).shadow(color: .black.opacity(0.2), radius: 6, y: 3)
-                    Rectangle().inset(by: layout.margin * k).strokeBorder(.tertiary, style: StrokeStyle(lineWidth: 0.5, dash: [4, 4]))
+                    Rectangle().fill(.white).shadow(color: .black.opacity(0.35), radius: 18, y: 8)
+                    Rectangle().inset(by: layout.margin * k).strokeBorder(.black.opacity(0.3), style: StrokeStyle(lineWidth: 0.5, dash: [4, 4]))
                     if pages.indices.contains(index) {
                         ForEach(Array(pages[index].enumerated()), id: \.offset) { _, item in
                             BedSign(design: item.design, frame: item.frame, scale: k)
@@ -79,17 +121,17 @@ struct SheetBedView: View {
                 .accessibilityLabel("Printer bed, page \(index + 1) of \(max(1, pages.count)), \(pages.isEmpty ? 0 : pages[index].count) signs")
             }
             HStack(spacing: 12) {
-                Text("Bed \(SizeMath.text(layout.bedWidth)) × \(SizeMath.text(layout.bedHeight)) mm").foregroundStyle(.secondary)
+                Text("Bed \(SizeMath.text(layout.bedWidth)) × \(SizeMath.text(layout.bedHeight)) mm").font(.sign(15, bold: false)).foregroundStyle(.white.opacity(0.85))
                 if pages.count > 1 {
                     Button("Previous page", systemImage: "chevron.left") { page = max(0, index - 1) }.disabled(index == 0)
-                    Text("Page \(index + 1) of \(pages.count)").monospacedDigit()
+                    Text("Page \(index + 1) of \(pages.count)").monospacedDigit().foregroundStyle(.white)
                     Button("Next page", systemImage: "chevron.right") { page = min(pages.count - 1, index + 1) }.disabled(index == pages.count - 1)
                 }
             }
-            .labelStyle(.iconOnly).buttonStyle(.borderless)
+            .labelStyle(.iconOnly).buttonStyle(StageButtonStyle())
             .padding(.bottom, 18)
         }
-        .background(Color.table, ignoresSafeAreaEdges: .vertical)
+        .background(Color.stage)
     }
 
     private var tooBigText: String {
@@ -114,42 +156,23 @@ private struct BedSign: View {
     }
 }
 
-struct SheetInspector: View {
+private struct SheetArrangement: View {
     @Bindable var model: AppModel
 
     var body: some View {
         let layout = model.library.sheet.layout
-        Form {
-            Section("Arrangement") {
-                Picker("Columns", selection: layoutBinding(\.columns)) {
+        PanelGroup(title: "Arrangement") {
+            PanelRow(label: "Columns") {
+                Picker("Columns", selection: Binding { layout.columns } set: { v in set { $0.columns = v } }) {
                     Text("As many as fit").tag(Int?.none)
                     ForEach(1..<13) { Text("\($0)").tag(Int?.some($0)) }
                 }
-                LabeledContent("Rows") { Text(rows).foregroundStyle(.secondary).monospacedDigit() }
-                LabeledContent("Gap") { NumberField(label: "Gap", value: layout.gap) { v in set { $0.gap = min(max(v, 0), 50) } } }
-                LabeledContent("Margin") { NumberField(label: "Margin", value: layout.margin) { v in set { $0.margin = min(max(v, 0), 100) } } }
+                .labelsHidden().fixedSize()
             }
-            Section("Sheet") {
-                LabeledContent("Signs", value: "\(model.library.sheet.total)")
-                LabeledContent("Pages", value: "\(model.sheetPages.count)")
-                if !model.library.presets.themes.isEmpty {
-                    Menu("Apply colours to all") {
-                        ForEach(model.library.presets.themes) { t in Button(t.name) { model.applyThemeToSheet(t) } }
-                    }
-                }
-                Button("Remove all signs", role: .destructive) { model.editSheet("Remove all signs") { $0.items = [] } }
-                    .disabled(model.library.sheet.items.isEmpty)
-            }
+            PanelRow(label: "Gap") { NumberField(label: "Gap", value: layout.gap) { v in set { $0.gap = min(max(v, 0), 50) } } }
+            PanelRow(label: "Margin") { NumberField(label: "Margin", value: layout.margin) { v in set { $0.margin = min(max(v, 0), 100) } } }
         }
-        .formStyle(.grouped)
     }
 
-    private var rows: String {
-        guard let page = model.sheetPages.first else { return "0" }
-        return "\(Set(page.map { $0.frame.minY }).count)" + (model.sheetPages.count > 1 ? " on page 1" : "")
-    }
     private func set(_ change: @escaping (inout SignExporter.SheetLayout) -> Void) { model.editSheet("Change arrangement") { change(&$0.layout) } }
-    private func layoutBinding<T>(_ path: WritableKeyPath<SignExporter.SheetLayout, T>) -> Binding<T> {
-        Binding { model.library.sheet.layout[keyPath: path] } set: { v in set { $0[keyPath: path] = v } }
-    }
 }
