@@ -142,33 +142,22 @@ struct Canvas {
 
     enum Align { case left, center, right }
 
-    /// Shapes a line so it clears everything already placed. `pad` reserves room on the left or right of the text for a badge.
-    func fit(_ line: Line, align: Align, anchor: Double, _ x0: Double, _ x1: Double, scale: Double = 1,
-             pad: (left: Double, right: Double) = (0, 0), group: Bool = false) -> (run: Run, x: Double)? {
+    /// Shapes a line so it clears everything already placed. Centred text stays on its anchor: it gets narrower, never slides.
+    func fit(_ line: Line, align: Align, anchor: Double, _ x0: Double, _ x1: Double, scale: Double = 1) -> (run: Run, x: Double)? {
         func attempt(_ a: Double, _ b: Double) -> (run: Run, x: Double)? {
-            let lo = a + pad.left, hi = b - pad.right
             switch align {
-            case .left: return shape(line, width: hi - lo, scale: scale).map { ($0, lo) }
-            case .right: return shape(line, width: hi - lo, scale: scale).map { ($0, hi - $0.width) }
-            case .center:
-                let centre = group ? anchor + (pad.left - pad.right) / 2 : anchor
-                let symmetric = 2 * min(centre - lo, hi - centre)
-                if symmetric > 0, let run = shape(line, width: symmetric, scale: scale), run.shrink > (run.cjk ? 0.97 : 0.8), run.condense > 0.86 {
-                    return (run, centre - run.width / 2)
-                }
-                return shape(line, width: hi - lo, scale: scale).map { ($0, min(max(centre - $0.width / 2, lo), hi - $0.width)) }
+            case .left: shape(line, width: b - a, scale: scale).map { ($0, a) }
+            case .right: shape(line, width: b - a, scale: scale).map { ($0, b - $0.width) }
+            case .center: shape(line, width: 2 * max(0.05, min(anchor - a, b - anchor)), scale: scale).map { ($0, anchor - $0.width / 2) }
             }
         }
         guard let first = attempt(x0, x1) else { return nil }
-        var y0 = line.y + first.run.top, y1 = line.y + first.run.bottom
-        if pad.left + pad.right > 0 { y0 = min(y0, line.y - line.h / 2); y1 = max(y1, line.y + line.h / 2) }
         let anchorX = align == .left ? x0 : align == .right ? x1 : min(max(anchor, x0), x1)
-        var (a, b) = free(y0, y1, anchor: anchorX, x0, x1)
+        var (a, b) = free(line.y + first.run.top, line.y + first.run.bottom, anchor: anchorX, x0, x1)
         // Aligned text starts exactly where the template says unless something really is in the way.
         if align == .left, a <= x0 + 0.05 { a = x0 }
         if align == .right, b >= x1 - 0.05 { b = x1 }
-        let left = first.x - pad.left, right = first.x + first.run.width + pad.right
-        if left >= a - 1e-6 && right <= b + 1e-6 { return first }
+        if first.x >= a - 1e-6 && first.x + first.run.width <= b + 1e-6 { return first }
         return attempt(a, b)
     }
 
@@ -201,29 +190,64 @@ struct Canvas {
         static func pair(_ a: Line, _ b: Line, divider: RGB? = nil) -> Row { Row(parts: [a, b], divider: divider) }
     }
 
+    /// A number badge level with the name. The two are centred together as one group.
     struct BadgeSlot {
-        var side: Side
+        var side: Side = .left
         var size: Double
         var ringStroke = 0.16
-        /// Centre badge and name together, instead of the name alone.
-        var grouped = false
-        var gap: Double?
+        /// The operator's wide signs centre the name alone. That is only done while the badge doesn't tip the sign over.
+        var nameCentredWhenLong = false
         /// JR East's black box with the three-letter code; `size` is then the height of the box.
         var wrapped = false
-        var y: Double?           // when it isn't level with the name
+        /// Centre of the badge below the centre of the name.
+        var drop = 0.0
         var backdrop: RGB?
     }
 
-    /// Stacks the lead name with its companion lines. Rows without text give up their place and the rest closes up and re-centres.
+    /// A name block, worked out but not drawn yet.
+    private struct Block {
+        var texts: [(run: Run, line: Line, x: Double, y: Double)] = []
+        var badge: (rect: CGRect, size: Double)?
+        var divider: (rect: CGRect, color: RGB)?
+        var leadBox: CGRect?
+        var score = 1.0
+    }
+
+    /// Stacks the lead name with its companion lines, all on the sign's axis. Rows without text give up their place and the rest
+    /// closes up and re-centres. Next to something in a corner the block gets narrower or moves below it, whichever keeps it larger.
     @discardableResult
-    mutating func stack(_ given: [Row], area: ClosedRange<Double>, badge: BadgeSlot? = nil, centre: Double? = nil,
-                        from left: Double? = nil, to right: Double? = nil) -> CGRect? {
+    mutating func stack(_ given: [Row], area: ClosedRange<Double>, badge: BadgeSlot? = nil, from left: Double? = nil, to right: Double? = nil) -> CGRect? {
         let air = Typography.isCJK(lead.text) || number != nil ? 0 : 0.04   // Latin names shouldn't run margin to margin
-        let cx = centre ?? W / 2, x0 = (left ?? m) + air, x1 = (right ?? W - m) - air
-        // Two long names don't share a line; they get one each.
+        let inset = max(left ?? m, W - (right ?? W - m), 0.05 * W) + air
+        var kept = closedUp(given, width: W - 2 * inset)
+        guard !kept.isEmpty else { return nil }
+        let middle = (area.lowerBound + area.upperBound) / 2
+        // A name all by itself moves towards the middle of its panel.
+        if kept.count == 1, given.count > 1 { for j in kept[0].parts.indices { kept[0].parts[j].y = (kept[0].parts[j].y + middle) / 2 } }
+        let corners = obstacles.filter { $0.maxY < middle && $0.maxX > inset && $0.minX < W - inset }
+        let starts: [Double] = [area.lowerBound] + corners.map { Double($0.maxY) + 0.028 }.filter { $0 > area.lowerBound }
+        var best: Block?
+        for start in starts {
+            // The tall code badge may reach down beside the second line, if that is short enough.
+            for reaching in badge?.wrapped ?? false ? [true, false] : [false] {
+                guard let block = layout(kept, area: start...area.upperBound, badge: badge, reaching: reaching, inset: inset) else { continue }
+                if block.score > (best?.score ?? 0) * 1.04 { best = block }
+            }
+        }
+        guard let best else { return nil }
+        if let badge, let number, let spot = best.badge {
+            drawBadge(number, x: spot.rect.midX, y: spot.rect.midY, size: spot.size, ringStroke: badge.ringStroke, region: .number, on: badge.backdrop, wrapped: badge.wrapped)
+        }
+        for t in best.texts { emit(t.run, t.line, x: t.x, y: t.y) }
+        if let d = best.divider { fill(CGPath(rect: d.rect, transform: nil), d.color) }
+        return best.leadBox
+    }
+
+    /// The rows that have text, closed up around missing ones. Two long names don't share a line; they get one each.
+    private func closedUp(_ given: [Row], width: Double) -> [Row] {
         let rows = given.flatMap { row -> [Row] in
             guard row.parts.count == 2, case let widths = row.parts.compactMap({ shape($0)?.width }), widths.count == 2,
-                  widths[0] + widths[1] > 1.25 * (x1 - x0) else { return [row] }
+                  widths[0] + widths[1] > 1.25 * width else { return [row] }
             return zip(row.parts, [-1.0, 1.0]).map { part, sign in
                 var p = part
                 p.h *= 0.85; p.cap *= 0.85; p.y += sign * p.h * 0.72
@@ -234,7 +258,6 @@ struct Canvas {
             let half = (row.parts.map { Typography.isCJK($0.text) || $0.text.isEmpty ? $0.h : $0.cap }.max() ?? 0) / 2
             return (row.parts[0].y - half, row.parts[0].y + half)
         }
-        // 1. Close up around missing rows.
         let span = (rows.map { extent($0).0 }.min() ?? 0, rows.map { extent($0).1 }.max() ?? 1)
         var kept: [Row] = []
         var gaps: [Double] = []
@@ -248,99 +271,136 @@ struct Canvas {
             pending = 0
             kept.append(r)
         }
-        guard !kept.isEmpty else { return nil }
-        if kept.count < rows.count {
-            let grow = kept.count == 1 ? 1.15 : 1.06
-            for i in kept.indices { for j in kept[i].parts.indices { kept[i].parts[j].h *= grow; kept[i].parts[j].cap *= grow } }
-            let heights = kept.map { extent($0).1 - extent($0).0 }
-            var y = (span.0 + span.1 - heights.reduce(0, +) - gaps.reduce(0, +)) / 2
-            for i in kept.indices {
-                for j in kept[i].parts.indices { kept[i].parts[j].y = y + heights[i] / 2 }
-                y += heights[i] + (i < gaps.count ? gaps[i] : 0)
-            }
+        guard !kept.isEmpty, kept.count < rows.count else { return kept }
+        let grow = kept.count == 1 ? 1.15 : 1.06
+        for i in kept.indices { for j in kept[i].parts.indices { kept[i].parts[j].h *= grow; kept[i].parts[j].cap *= grow } }
+        let heights = kept.map { extent($0).1 - extent($0).0 }
+        var y = (span.0 + span.1 - heights.reduce(0, +) - gaps.reduce(0, +)) / 2
+        for i in kept.indices {
+            for j in kept[i].parts.indices { kept[i].parts[j].y = y + heights[i] / 2 }
+            y += heights[i] + (i < gaps.count ? gaps[i] : 0)
         }
-        // 2. Vertical positions, from the real ink.
-        var tops: [Double] = [], bottoms: [Double] = []
-        for row in kept {
-            let runs = row.parts.compactMap { shape($0, width: x1 - x0) }
+        return kept
+    }
+
+    /// Room to both sides of the axis for something occupying y0...y1. The block stays inside `area`, so nothing outside can be in the way.
+    private func halfRoom(_ y0: Double, _ y1: Double, inset: Double, area: ClosedRange<Double>, also extra: CGRect? = nil) -> Double {
+        var half = W / 2 - inset
+        for o in obstacles + (extra.map { [$0] } ?? []) where o.maxY > area.lowerBound && o.minY < area.upperBound && o.minY < y1 + 0.018 && o.maxY > y0 - 0.018 {
+            half = min(half, (o.midX < W / 2 ? W / 2 - o.maxX : o.minX - W / 2) - 0.05)
+        }
+        return half
+    }
+
+    private func layout(_ rows: [Row], area: ClosedRange<Double>, badge: BadgeSlot?, reaching: Bool, inset: Double) -> Block? {
+        var block = Block(), tops: [Double] = [], bottoms: [Double] = []
+        for row in rows {
+            let runs = row.parts.compactMap { shape($0, width: W - 2 * inset) }
             guard let top = runs.map(\.top).min(), let bottom = runs.map(\.bottom).max() else { return nil }
             tops.append(top); bottoms.append(bottom)
         }
-        let wanted = kept.map { $0.parts[0].y }
-        var scale = 1.0
-        func place() {
-            let (ys, k) = settle(wanted, tops: tops, bottoms: bottoms, area: area)
-            scale = k
-            for i in kept.indices { for j in kept[i].parts.indices { kept[i].parts[j].y = ys[i] } }
+        var wanted = rows.map { $0.parts[0].y }
+        var (ys, scale) = settle(wanted, tops: tops, bottoms: bottoms, area: area)
+        let main = rows.firstIndex { $0.parts[0].weight == .lead }
+        if let i = main {
+            var line = rows[i].parts[0]
+            let natural = (tops[i], bottoms[i]), home = wanted
+            let slot = badge.flatMap { b in number.map { (b, b.wrapped ? CGSize(width: b.size * Badge.codeAspect, height: b.size) : Badge.size($0, height: b.size)) } }
+            var placed: (run: Run, x: Double, badge: CGRect?)?
+            for _ in 0..<6 {
+                placed = group(line, y: ys[i], slot: slot, scale: scale, inset: inset, area: area)
+                guard let placed else { return nil }
+                if placed.run.lines == 2 { line.wraps = .always }   // settled, or the loop could go back and forth
+                // A name that became smaller, or two lines, needs new places for all rows; the others stay as close as they were.
+                var top = placed.run.top / scale, bottom = placed.run.bottom / scale
+                wanted = home.enumerated().map { j, y in j < i ? y + (top - natural.0) * 0.8 : j > i ? y + (bottom - natural.1) * 0.8 : y }
+                if let r = placed.badge, !reaching { top = min(top, (r.minY - ys[i]) / scale); bottom = max(bottom, (r.maxY - ys[i]) / scale) }
+                if abs(top - tops[i]) < 0.002, abs(bottom - bottoms[i]) < 0.002 { break }
+                tops[i] = top; bottoms[i] = bottom
+                (ys, scale) = settle(wanted, tops: tops, bottoms: bottoms, area: area)
+            }
+            guard let placed = group(line, y: ys[i], slot: slot, scale: scale, inset: inset, area: area) else { return nil }
+            block.texts.append((placed.run, line, placed.x, ys[i]))
+            block.badge = placed.badge.map { ($0, $0.height) }
+            block.leadBox = CGRect(x: placed.x, y: ys[i] + placed.run.top, width: placed.run.width, height: placed.run.bottom - placed.run.top)
+            block.score = placed.run.size / (placed.run.cjk ? line.h : line.cap) * placed.run.condense.squareRoot()
         }
-        place()
-
-        // 3. Lead first: the other rows line up with it.
-        // Rows of one block are already apart vertically, so they only become obstacles once all are placed.
-        let firstInk = inks.count
-        defer { for ink in inks[firstInk...] { block(ink.bounds) } }
-        var leadBox: CGRect?
-        var leadCentre = cx
-        if let i = kept.firstIndex(where: { $0.parts[0].weight == .lead }) {
-            let number = badge == nil ? nil : self.number
-            var pad = (left: 0.0, right: 0.0)
-            var badgeSize = CGSize.zero, gap = 0.0
-            if let badge, let number {
-                badgeSize = badge.wrapped ? CGSize(width: badge.size * Badge.codeAspect, height: badge.size) : Badge.size(number, height: badge.size)
-                gap = badge.gap ?? v(0.055, 0.1)
-                if badge.side == .left { pad.left = badgeSize.width + gap } else { pad.right = badgeSize.width + gap }
+        var least = 1.0
+        for (i, row) in rows.enumerated() where i != main {
+            let runs = row.parts.compactMap { shape($0, scale: scale) }
+            guard runs.count == row.parts.count, let top = runs.map(\.top).min(), let bottom = runs.map(\.bottom).max() else { continue }
+            let y = ys[i], half = halfRoom(y + top, y + bottom, inset: inset, area: area, also: block.badge?.rect), room = 2 * max(half, 0.08)
+            if half < 0.08 { least = 0.01 }   // something stands on the axis: no place for this row
+            let first = row.parts[0]
+            if runs.count == 1 {
+                guard let run = shape(first, width: room, scale: scale) else { continue }
+                block.texts.append((run, first, (W - run.width) / 2, y))
+                least = min(least, run.shrink * scale)
+                continue
             }
-            var placed: (run: Run, x: Double)?
-            for _ in 0..<3 {
-                placed = fit(kept[i].parts[0], align: .center, anchor: cx, x0, x1, scale: scale, pad: pad, group: badge?.grouped ?? false)
-                // Beside a badge or mark the name may have become two lines: then the rows need new places.
-                guard let run = placed?.run, run.top < tops[i] * scale - 0.001 || run.bottom > bottoms[i] * scale + 0.001 else { break }
-                tops[i] = min(tops[i], run.top / scale); bottoms[i] = max(bottoms[i], run.bottom / scale)
-                place()
+            let last = row.parts[1], total = runs[0].width + runs[1].width, gap = max(first.h, 0.05) * (row.divider == nil ? 0.95 : 1.1)
+            if first.justify, block.badge == nil, let name = block.leadBox, total + gap <= name.width, name.width - total < 0.27 {
+                block.texts.append((runs[0], first, name.minX, y))
+                block.texts.append((runs[1], last, name.maxX - runs[1].width, y))
+                continue
             }
-            let line = kept[i].parts[0]
-            if let (run, x) = placed {
-                if let badge, let number {
-                    let bx = badge.side == .left ? x - gap - badgeSize.width / 2 : x + run.width + gap + badgeSize.width / 2
-                    drawBadge(number, x: bx, y: badge.y ?? line.y, size: badge.size, ringStroke: badge.ringStroke, region: .number, on: badge.backdrop, wrapped: badge.wrapped)
-                }
-                emit(run, line, x: x, y: line.y, blocks: false)
-                leadBox = inks.last?.bounds
-                if !(badge?.grouped ?? false) { leadCentre = x + run.width / 2 }
+            let share = max(0.2, min(0.8, runs[0].width / total)), free = room - gap
+            guard free > 0, let a = total <= free ? runs[0] : shape(first, width: free * share, scale: scale),
+                  let b = total <= free ? runs[1] : shape(last, width: free * (1 - share), scale: scale) else { continue }
+            let x = (W - a.width - gap - b.width) / 2
+            block.texts.append((a, first, x, y))
+            block.texts.append((b, last, x + a.width + gap, y))
+            least = min(least, a.shrink * scale, b.shrink * scale)
+            if let color = row.divider {
+                let w = 0.014
+                block.divider = (CGRect(x: x + a.width + (gap - w) / 2, y: y - first.h * 0.6, width: w, height: first.h * 1.2), color)
             }
         }
-        for row in kept where row.parts[0].weight != .lead {
-            if row.parts.count == 2 {
-                pair(row.parts[0], row.parts[1], divider: row.divider, centre: leadCentre, x0, x1, scale: scale, lead: leadBox)
-            } else if let (run, x) = fit(row.parts[0], align: .center, anchor: leadCentre, x0, x1, scale: scale) {
-                emit(run, row.parts[0], x: x, y: row.parts[0].y, blocks: false)
-            }
-        }
-        return leadBox
+        block.score *= least.squareRoot()
+        return block
     }
 
-    private mutating func pair(_ a: Line, _ b: Line, divider: RGB?, centre: Double, _ x0: Double, _ x1: Double, scale: Double, lead: CGRect?, gap fixedGap: Double? = nil) {
-        guard let na = shape(a, scale: scale), let nb = shape(b, scale: scale) else { return }
-        let gap = fixedGap ?? max(a.h, 0.05) * (divider == nil ? 0.95 : 1.1)
-        if a.justify, let lead, na.width + nb.width + gap <= lead.width {
-            emit(na, a, x: lead.minX, y: a.y, blocks: false)
-            emit(nb, b, x: lead.maxX - nb.width, y: b.y, blocks: false)
-            return
+    /// The name and the badge beside it, centred together. What doesn't fit is condensed, then both get smaller, or the name takes two lines.
+    private func group(_ line: Line, y: Double, slot: (BadgeSlot, CGSize)?, scale: Double, inset: Double, area: ClosedRange<Double>) -> (run: Run, x: Double, badge: CGRect?)? {
+        guard let natural = shape(line, scale: scale) else { return nil }
+        guard let (badge, size) = slot else {
+            guard let first = shape(line, width: W - 2 * inset, scale: scale) else { return nil }
+            let room = 2 * max(0.08, halfRoom(y + first.top, y + first.bottom, inset: inset, area: area))
+            return shape(line, width: room, scale: scale).map { ($0, (W - $0.width) / 2, nil) }
         }
+        let gap = v(0.055, 0.09), drop = badge.drop * scale, half = size.height * scale / 2
+        let room = 2 * max(0.08, halfRoom(y + min(natural.top, drop - half), y + max(natural.bottom, drop + half), inset: inset, area: area))
+        func result(_ run: Run, _ k: Double, onAxis: Bool = false) -> (run: Run, x: Double, badge: CGRect?) {
+            let w = size.width * k, g = gap * k, h = size.height * k
+            let left = onAxis ? (W - run.width) / 2 - (badge.side == .left ? w + g : 0) : (W - run.width - w - g) / 2
+            let x = badge.side == .left ? left + w + g : left
+            return (run, x, CGRect(x: badge.side == .left ? left : left + run.width + g, y: y + badge.drop * k - h / 2, width: w, height: h))
+        }
+        if long, badge.nameCentredWhenLong, (size.width * scale + gap) / 2 <= 0.06 * W,
+           let run = shape(line, width: room - 2 * (size.width * scale + gap), scale: scale), run.shrink == 1, run.condense > 0.9 {
+            return result(run, scale, onAxis: true)
+        }
+        let pad = (size.width + gap) * scale
+        if let run = shape(line, width: room - pad, scale: scale), run.shrink > 0.97 { return result(run, scale) }
+        // Both smaller, in one line ...
+        var single = line
+        single.wraps = .never
+        guard let tight = shape(single, width: 0.001, scale: scale) else { return nil }
+        let least = tight.width / max(tight.shrink, 1e-9), k = min(1, room / (pad + least))
+        let one = line.wraps == .always ? nil : shape(single, width: room - pad * k, scale: scale * k)
+        // ... or the badge as it is and the name in two. That looks better than a tiny badge, even if the letters get a little smaller.
+        var double = line
+        double.wraps = .always
+        if let two = shape(double, width: room - pad, scale: scale), two.lines == 2, two.size > (one?.size ?? 0) * (k < 0.72 ? 0.75 : 0.95) { return result(two, scale) }
+        return one.map { result($0, scale * k) }
+    }
+
+    private mutating func pair(_ a: Line, _ b: Line, centre: Double, _ x0: Double, _ x1: Double, gap: Double) {
+        guard let na = shape(a), let nb = shape(b) else { return }
         let (lo, hi) = free(a.y + min(na.top, nb.top), a.y + max(na.bottom, nb.bottom), anchor: centre, x0, x1)
-        let room = hi - lo - gap, total = na.width + nb.width
-        guard room > 0 else { return }
-        let share = max(0.2, min(0.8, na.width / total))
-        guard let ra = total <= room ? na : shape(a, width: room * share, scale: scale),
-              let rb = total <= room ? nb : shape(b, width: room * (1 - share), scale: scale) else { return }
-        let width = ra.width + gap + rb.width
-        let x = min(max(centre - width / 2, lo), hi - width)
-        emit(ra, a, x: x, y: a.y, blocks: false)
-        emit(rb, b, x: x + ra.width + gap, y: b.y, blocks: false)
-        if let divider {
-            let w = 0.014
-            fill(CGPath(rect: CGRect(x: x + ra.width + (gap - w) / 2, y: a.y - a.h * 0.6, width: w, height: a.h * 1.2), transform: nil), divider)
-        }
+        let x = min(max(centre - (na.width + gap + nb.width) / 2, lo), hi - na.width - gap - nb.width)
+        emit(na, a, x: x, y: a.y)
+        emit(nb, b, x: x + na.width + gap, y: b.y)
     }
 
     /// Moves lines apart until their ink clears, inside `area`; scales them down only if they can't all fit.
@@ -384,15 +444,33 @@ struct Canvas {
         var mid: Double { (y1 - h1 / 2 + y2 + cap2 / 2) / 2 }
     }
 
-    mutating func neighbours(_ s: NeighbourStyle) { for side in Side.allCases { neighbours(s, side) } }
+    /// Both sides in matching type: one size if the two can come close to it, else at most 1.3 times apart.
+    mutating func neighbours(_ s: NeighbourStyle) {
+        var probe = self
+        let sizes = Side.allCases.map { probe.neighbours(s, $0) }
+        for (i, side) in Side.allCases.enumerated() {
+            let limits = zip(sizes[i], sizes[1 - i]).map { mine, theirs in
+                Self.matched(mine, theirs, alike: neighbours(.left).count == neighbours(.right).count)
+            }
+            neighbours(s, side, limits: limits)
+        }
+    }
 
-    mutating func neighbours(_ s: NeighbourStyle, _ side: Side) {
+    /// Size for text whose counterpart on the other side fits at `theirs` only; both relative to the layout's full size.
+    static func matched(_ mine: Double, _ theirs: Double, alike: Bool = true) -> Double {
+        mine <= theirs ? mine : alike && theirs >= 0.75 * mine ? theirs : min(mine, theirs * 1.3)
+    }
+
+    /// Returns the size of the smallest first and second lines, relative to the layout's full size.
+    @discardableResult
+    private mutating func neighbours(_ s: NeighbourStyle, _ side: Side, limits: [Double] = []) -> [Double] {
+        var sizes: [Double] = []
         let list = neighbours(side)
-        guard !list.isEmpty else { return }
+        guard !list.isEmpty else { return [] }
         let reach = s.reach ?? (s.centred ? W / 2 - 0.045 : self.reach(s, side))
-        let nominal = (s.y1 - s.h1 / 2, s.y2 + s.cap2 / 2)
+        let extent = (s.y1 - s.h1 / 2, s.y2 + s.cap2 / 2)
         // Two names a side: each keeps its own two lines close together.
-        let height = list.count == 2 ? min(nominal.1 - nominal.0, s.h1 + s.cap2 * 1.45) : nominal.1 - nominal.0
+        let height = list.count == 2 ? min(extent.1 - extent.0, s.h1 + s.cap2 * 1.45) : extent.1 - extent.0
         let inset = isLive(side) ? s.inset : s.bareInset ?? m
         // The wide sign often has room to set each of two neighbours on one line, which keeps them readable.
         func slot(_ i: Int) -> ClosedRange<Double> {
@@ -414,7 +492,7 @@ struct Canvas {
             return na.width + nb.width + a.h * 0.55 < (side == .left ? hi - near : near - lo)
         }
         for (i, neighbour) in list.enumerated() {
-            var y0 = nominal.0, k = 1.0, area = s.area
+            var y0 = extent.0, k = 1.0, area = s.area
             if list.count == 2 {
                 area = slot(i)
                 let room = area.upperBound - area.lowerBound
@@ -432,8 +510,7 @@ struct Canvas {
             if oneLine {
                 let (a, b) = row(first, latin, area)
                 let near = x(side, edge)
-                pair(a, b, divider: nil, centre: near, side == .left ? near : 0, side == .left ? W : near, scale: 1, lead: nil, gap: a.h * 0.55)
-                for ink in inks.suffix(2) { block(ink.bounds) }
+                pair(a, b, centre: near, side == .left ? near : 0, side == .left ? W : near, gap: a.h * 0.55)
                 continue
             }
             var lines: [Line] = []
@@ -443,6 +520,14 @@ struct Canvas {
             } else {
                 lines = [Line(first, side.region, y: y0 + s.h1 * k / 2, h: s.h1 * k, cap: s.h1 * k * 0.85, color: s.color, weight: s.weight, track: s.track),
                          Line(latin, side.region, y: y0 + (height - s.cap2 / 2) * k, h: s.cap2 * 1.2 * k, cap: s.cap2 * k, color: s.color, weight: s.weight)]
+            }
+            let nominal = lines.map { (h: $0.h / k, cap: $0.cap / k) }
+            for j in lines.indices where j < limits.count {
+                let small = limits[j] / k
+                guard small < 1 else { continue }
+                lines[j].h *= small; lines[j].cap *= small
+                // Smaller lines also stand closer.
+                if list.count == 1 { lines[j].y = y0 + height / 2 + (lines[j].y - y0 - height / 2) * max(small, 0.85) }
             }
             let probes = lines.compactMap { shape($0) }
             guard probes.count == lines.count else { continue }
@@ -455,10 +540,13 @@ struct Canvas {
                 let align: Align = s.centred ? .center : side == .left ? .left : .right
                 guard let (run, tx) = fit(lines[j], align: align, anchor: (a + b) / 2, min(a, b), max(a, b), scale: scale) else { continue }
                 emit(run, lines[j], x: tx, y: lines[j].y, blocks: false)
+                let size = run.size / (run.cjk ? nominal[j].h : nominal[j].cap)
+                if j < sizes.count { sizes[j] = min(sizes[j], size) } else { sizes.append(size) }
                 // The romaji stays the smaller of the two when a long name had to shrink.
                 if j == 0, lines.count == 2, run.shrink < 0.8 { lines[1].h *= run.shrink * 1.25; lines[1].cap *= run.shrink * 1.25 }
             }
         }
+        return sizes
     }
 
     /// How far a side's names may run: half the sign, or more if the other side doesn't need its half. If the two can't both
@@ -544,6 +632,27 @@ struct Canvas {
             block(rect)
             return rect
         }
+    }
+
+    /// An operator's written name goes on a slim line of its own in the top left corner, the same on every sign, and the station name
+    /// begins below it; `y` is the top of its capitals. Logos keep their usual box, `h` high from `top`.
+    mutating func nameplate(x: Double? = nil, top: Double, h: Double, y: Double? = nil, color: RGB? = nil) {
+        guard case let .text(text) = design.mark else {
+            mark(x: x ?? m, y: top, h: h, color: color, maxWidth: 0.22 * W)
+            return
+        }
+        let cap = v(0.043, 0.055), y = y ?? v(0.05, 0.07)
+        put(Line(text.clean, .mark, y: y + cap / 2, h: cap * 1.2, cap: cap, color: color ?? design.palette.mark, track: 0), align: .left, from: x ?? m, to: (x ?? m) + v(0.5, 0.35) * W)
+    }
+
+    /// Number in the top corner opposite the mark, so the two make a pair. Without a mark there the sign would tip over: then the
+    /// badge belongs beside the name, and this returns the slot for it.
+    mutating func cornerBadge(_ side: Side = .right, inset: Double? = nil, top: Double, size: Double, ringStroke: Double = 0.16) -> BadgeSlot? {
+        guard let number else { return nil }
+        let visible = switch design.mark { case .none: false; case .image: true; case let .text(t): !t.clean.isEmpty && design.palette.mark.contrast(bg) > 1.25; case .jr: design.palette.mark.contrast(bg) > 1.25 }
+        guard visible else { return BadgeSlot(size: size * 1.2, ringStroke: ringStroke) }
+        drawBadge(number, x: x(side, (inset ?? m) + Badge.size(number, height: size).width / 2), y: top + size / 2, size: size, ringStroke: ringStroke, region: .number)
+        return nil
     }
 
     /// The mark, only where it doesn't get in the way of anything.

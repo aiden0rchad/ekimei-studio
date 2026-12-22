@@ -5,6 +5,7 @@ import Synchronization
 /// One line of text as a template asks for it. Sizes are fractions of the sign height.
 struct Line {
     enum Weight { case lead, bold, medium }
+    enum Wrap { case never, needed, always }
     var text: String
     var region: SignRegion
     var y: Double             // centre of the ink
@@ -13,6 +14,7 @@ struct Line {
     var color: RGB
     var weight = Weight.bold
     var track: Double? = 0.12 // em between glyphs; nil = by number of characters (lead names)
+    var wraps = Wrap.needed   // lead names only
     var justify = false       // pairs only: align with the edges of the lead name
 
     init(_ text: String, _ region: SignRegion, y: Double, h: Double, cap: Double? = nil, color: RGB,
@@ -30,6 +32,7 @@ struct Run {
     var top: Double, bottom: Double
     var size: Double          // achieved cap or ink height
     var condense = 1.0, shrink = 1.0
+    var lines = 1
     var cjk = false
     var missing = false
 
@@ -182,7 +185,7 @@ enum Typography {
         guard high - low > 1 else { return nil }
         let unit = target / (high - low)
         // Squeezed Latin capitals look cheap long before kanji do.
-        let minCondense = cjk ? 0.72 : line.weight == .lead ? 0.92 : 0.82
+        let minCondense = cjk ? 0.72 : line.weight == .lead ? 0.92 : 0.78
 
         func measure(_ text: String, tracking: Double) -> (path: CGPath, box: CGRect, missing: Bool) {
             let o = outline(text, font: face, tracking: tracking)
@@ -202,7 +205,7 @@ enum Typography {
             }
             let box = path.boundingBoxOfPath
             return Run(path: path, width: widest * sx, top: box.minY, bottom: box.maxY, size: (high - low) * sy,
-                       condense: condense, shrink: shrink, cjk: cjk, missing: parts.contains { $0.missing })
+                       condense: condense, shrink: shrink, lines: parts.count, cjk: cjk, missing: parts.contains { $0.missing })
         }
 
         let natural = cjk ? (line.track ?? nameTracking(line.text)) : 0
@@ -215,21 +218,83 @@ enum Typography {
             one = slack > 0 ? measure(line.text, tracking: natural * min(1, slack) * 0.999) : tight
         }
         let single = place([one], unit: unit, leading: 0)
-        guard line.weight == .lead, single.shrink < (cjk ? 0.45 : 0.55), let halves = split(line.text, cjk: cjk) else { return single }
+        guard line.weight == .lead, line.wraps == .always || line.wraps == .needed && single.shrink < (cjk ? 0.45 : 0.55), let halves = split(line.text, cjk: cjk) else { return single }
         let parts = halves.map { measure($0, tracking: cjk ? 0.02 : 0) }
         let double = place(parts, unit: unit * (cjk ? 0.48 : 0.5), leading: cjk ? 1.22 : 1.72)
-        return double.size > single.size * 0.95 ? double : single
+        return line.wraps == .always || double.size > single.size * 0.95 ? double : single
     }
 
-    /// The most even two-line break: at a space or after a hyphen, or anywhere in CJK text without spaces.
-    private static func split(_ text: String, cjk: Bool) -> [String]? {
-        var cuts = text.indices.dropFirst().filter { i in
-            let before = text[text.index(before: i)]
-            return text[i] == " " || (before == "-" || before == "・" || before == "の")
+    /// The best two-line break, or nil if there is none: Latin text at a space or after a hyphen, Japanese by `cost`.
+    static func split(_ text: String, cjk: Bool) -> [String]? {
+        guard text.count > 1 else { return nil }
+        let chars = Array(text), words = cjk ? wordStarts(chars) : []
+        let costs = (1..<chars.count).compactMap { i -> (cut: Int, cost: Double)? in
+            let balance = max(em(chars[..<i]), em(chars[i...]))
+            if chars[i] == " " || chars[i - 1] == "-" { return (i, balance) }
+            return cjk ? cost(of: i, in: chars, words: words).map { (i, balance + $0) } : nil
         }
-        if cuts.isEmpty && cjk { cuts = Array(text.indices.dropFirst(2).dropLast()) }
-        guard let cut = cuts.min(by: { worst($0) < worst($1) }) else { return nil }
-        func worst(_ i: String.Index) -> Int { max(text[..<i].count, text[i...].count) }
-        return [text[..<cut], text[cut...]].map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let cut = costs.min(by: { $0.cost < $1.cost })?.cut else { return nil }
+        return [chars[..<cut], chars[cut...]].map { String($0).trimmingCharacters(in: .whitespaces) }
+    }
+
+    private static func em(_ s: ArraySlice<Character>) -> Double { s.reduce(0) { $0 + ($1.isASCII ? 0.55 : 1) } }
+
+    private enum Script { case kanji, hiragana, katakana, other }
+
+    private static func script(_ c: Character) -> Script {
+        switch c.unicodeScalars.first!.value {
+        case 0x3041...0x309F: .hiragana
+        case 0x30A0...0x30FA, 0x30FC...0x30FF, 0xFF66...0xFF9F: "ヶヵ".contains(c) ? .kanji : .katakana   // 霞ヶ関 is one word
+        case 0x3005...0x3007, 0x3400...0x9FFF, 0xF900...0xFAFF, 0x20000...0x3FFFF: .kanji
+        default: .other
+        }
+    }
+
+    /// Characters that never begin a line, and those that never end one.
+    static let noStart = Set("ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々ゝゞヽヾ、。，．・：；！？!?,.:;)]}）］｝〕〉》」』】〜～゛゜")
+    static let noEnd = Set("([{（［｛〔〈《「『【")
+
+    /// Price of a break before character `i`, in characters of imbalance; nil where it is forbidden. Breaks inside a kana word cost so
+    /// much that they only happen when there is no other.
+    private static func cost(of i: Int, in s: [Character], words: Set<Int>) -> Double? {
+        let a = s[i - 1], b = s[i]
+        if noStart.contains(b) || noEnd.contains(a) { return nil }
+        if a == "・" || a == " " { return 0 }
+        // A single character, or a bare まえ, looks lost on its own line.
+        let lonely = i == 1 || i == s.count - 1 ? 3.0 : String(s[i...]) == "まえ" ? 1 : 0
+        if words.contains(i) { return lonely }
+        switch (script(a), script(b)) {
+        case (.kanji, .kanji): return lonely + 1.5
+        case (.kanji, .hiragana): return lonely + 4        // mostly an ending or の
+        case (.hiragana, .kanji), (.hiragana, .katakana), (.kanji, .katakana), (.katakana, .kanji): return lonely
+        case (.katakana, .hiragana): return lonely + 2
+        case (.hiragana, .hiragana) where a == "の" && i > 2: return lonely + 6
+        case (.hiragana, .hiragana), (.katakana, .katakana):
+            // Not in the middle of a syllable: before ん, or before the second half of a long vowel.
+            return 100 + ("んンうウ".contains(b) ? 20 : "いイ".contains(b) || "っッ".contains(a) ? 5 : 0)
+        default: return lonely + 1
+        }
+    }
+
+    /// Words that station names are commonly built from. Read from the end, because that's where they pile up (…市役所前, …こうこうまえ).
+    private static let endings = [
+        "まえ", "こうこう", "ちゅうがっこう", "しょうがっこう", "がっこう", "だいがく", "がくえん", "がくいん", "こうえん", "どうぶつえん", "びょういん", "しやくしょ", "くやくしょ",
+        "やくば", "けんちょう", "としょかん", "びじゅつかん", "はくぶつかん", "たいいくかん", "おんせん", "くうこう", "えき", "ちゅうおう", "いりぐち", "じんじゃ", "じんぐう",
+        "だんち", "ニュータウン", "タウン", "センター", "パーク", "ターミナル", "スタジアム", "ドーム", "ランド", "ひがし", "みなみ", "おおはし", "どおり", "かいがん", "まち", "ちょう",
+        "前", "駅", "高校", "中学校", "小学校", "学校", "大学", "学園", "学院", "公園", "動物園", "病院", "市役所", "区役所", "役場", "県庁", "図書館", "美術館", "博物館", "体育館",
+        "温泉", "空港", "中央", "入口", "神社", "神宮", "団地", "海岸", "工業団地", "競技場", "運動公園", "総合運動公園", "うんどうこうえん", "そうごううんどうこうえん",
+    ].map(Array.init).sorted { $0.count > $1.count }
+
+    private static func wordStarts(_ s: [Character]) -> Set<Int> {
+        var starts: Set<Int> = [], end = s.count
+        while end > 0 {
+            var word = endings.first { end > $0.count && Array(s[(end - $0.count)..<end]) == $0 }
+            // ひろさきひがしこうまえ: こう is short for こうこう, but only in front of まえ.
+            if word == nil, end == s.count - 2, String(s[end...]) == "まえ", String(s[..<end]).hasSuffix("こう") { word = Array("こう") }
+            guard let word else { break }
+            end -= word.count
+            starts.insert(end)
+        }
+        return starts
     }
 }

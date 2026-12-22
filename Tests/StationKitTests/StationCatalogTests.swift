@@ -93,6 +93,15 @@ private func station(_ kanji: String, line: Int) throws -> Station {
         #expect(try #require(catalog.stationBy(id: id)).romajiLong == expected)
     }
 
+    @Test func operatorNamesAreVisible() {
+        func ratio(_ a: RGB, _ b: RGB) -> Double { (max(a.luminance, b.luminance) + 0.05) / (min(a.luminance, b.luminance) + 0.05) }
+        for s in all {
+            let style = catalog.style(for: s), p = style.palette
+            let surface = style.template == .panel || style.template == .topBand ? p.band : p.background
+            #expect(p.mark == surface.readableInk || ratio(p.mark, surface) >= 2.5, "\(s.name.kanji)")
+        }
+    }
+
     @Test func longVowelsFollowTheOperator() throws {
         let size = SignSize(width: 60, height: 40, cornerRadius: 3), tokyo = try #require(catalog.stationBy(id: 100201))
         #expect(catalog.design(for: tokyo, size: size).name.romaji == "Tōkyō")

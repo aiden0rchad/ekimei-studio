@@ -6,8 +6,7 @@ extension Canvas {
         let y0 = v(0.565, 0.57), y1 = v(0.70, 0.705), inset = 0.04 * W, h = y1 - y0
         pointedBand(y0, y1, inset: inset, band)
         if !accent.isClose(to: band) { disc(W / 2, (y0 + y1) / 2, d: h * 0.74, accent) }
-        mark(x: m, y: v(0.055, 0.08), h: v(0.07, 0.10), maxWidth: 0.22 * W)
-        generalName(v(0.23, 0.22), v(0.22, 0.25), v(0.445, 0.455), floor: y0 - 0.03)
+        generalName(v(0.24, 0.22), v(0.22, 0.25), v(0.45, 0.455), floor: y0 - 0.03)
         neighbours(below(.kana, v(0.80, 0.81), v(0.08, 0.095), v(0.905, 0.92), v(0.043, 0.05), from: y1 + 0.03))
     }
 
@@ -17,25 +16,25 @@ extension Canvas {
         bar(y - t / 2, y + t / 2, band)
         disc(W / 2, y, d: d * 1.45, bg)
         disc(W / 2, y, d: d, accent)
-        mark(x: m, y: v(0.055, 0.08), h: v(0.07, 0.10), maxWidth: 0.22 * W)
-        generalName(v(0.235, 0.225), v(0.22, 0.25), v(0.455, 0.465), floor: y - d * 0.75 - 0.015)
+        generalName(v(0.243, 0.225), v(0.22, 0.25), v(0.46, 0.465), floor: y - d * 0.75 - 0.015)
         let style = below(.kana, v(0.785, 0.785), v(0.08, 0.095), v(0.895, 0.905), v(0.043, 0.05), from: y + 0.06)
         arrows(.thin, y: style.mid, inset: m, w: v(0.13, 0.18), h: v(0.09, 0.12), band)
         neighbours(style.with { $0.inset = m + v(0.16, 0.23) })
     }
 
-    /// Lead with badge, the other two scripts on one line.
+    /// Mark, lead with badge, the other two scripts on one line.
     private mutating func generalName(_ y: Double, _ h: Double, _ y2: Double, floor: Double) {
-        stack([big(y, h), .pair(secondLine(y2, v(0.074, 0.09)), thirdLine(y2, cap: v(0.066, 0.078)))], area: 0.05...floor,
-              badge: BadgeSlot(side: .left, size: v(0.2, 0.25)))
+        nameplate(top: v(0.055, 0.08), h: v(0.07, 0.10))
+        stack([big(y, h), .pair(secondLine(y2, v(0.074, 0.09)), thirdLine(y2, cap: v(0.066, 0.078)))], area: 0.045...floor,
+              badge: BadgeSlot(size: v(0.2, 0.25)))
     }
 
     mutating func topBand() {
         background()
         let top = v(0.17, 0.19), rule = v(0.67, 0.68)
         titleStrip(top, band)
-        stack([big(v(0.36, 0.37), v(0.215, 0.235)), .pair(secondLine(v(0.56, 0.58), v(0.072, 0.082)), thirdLine(v(0.56, 0.58), cap: v(0.064, 0.072)))],
-              area: (top + 0.03)...(rule - 0.03), badge: BadgeSlot(side: .left, size: v(0.2, 0.24)))
+        stack([big(v(0.36, 0.37), v(0.22, 0.235)), .pair(secondLine(v(0.56, 0.58), v(0.072, 0.082)), thirdLine(v(0.56, 0.58), cap: v(0.064, 0.072)))],
+              area: (top + 0.03)...(rule - 0.03), badge: BadgeSlot(size: v(0.2, 0.24)))
         bar(rule - 0.005, rule + 0.005, ink.mixed(with: bg, 0.55), from: m, to: W - m)
         let style = below(.kana, v(0.795, 0.79), v(0.08, 0.095), v(0.90, 0.905), v(0.043, 0.05), from: rule + 0.03)
         arrows(.thin, y: style.mid, inset: m, w: v(0.13, 0.18), h: v(0.09, 0.12), band)
@@ -49,10 +48,11 @@ extension Canvas {
         fill(CGPath(roundedRect: CGRect(x: m, y: rule - t / 2, width: W - 2 * m, height: t), cornerWidth: t / 2, cornerHeight: t / 2, transform: nil), onBand)
         disc(W / 2, rule, d: v(0.075, 0.085), band)
         disc(W / 2, rule, d: v(0.045, 0.05), onBand)
-        mark(x: m, y: v(0.06, 0.085), h: v(0.07, 0.10), color: onBand, maxWidth: 0.22 * W)
-        stack([big(v(0.265, 0.25), v(0.225, 0.255), onBand),
+        let lead = big(v(0.265, 0.25), v(0.22, 0.255), onBand)
+        nameplate(top: v(0.06, 0.085), h: v(0.07, 0.10), color: onBand)
+        stack([lead,
                .pair(secondLine(v(0.49, 0.495), v(0.076, 0.09), onBand), thirdLine(v(0.49, 0.495), cap: v(0.068, 0.078), onBand))],
-              area: 0.05...(rule - 0.06), badge: BadgeSlot(side: .left, size: v(0.2, 0.25), backdrop: band))
+              area: 0.045...(rule - 0.06), badge: BadgeSlot(size: v(0.2, 0.25), backdrop: band))
         let style = below(.kana, v(0.785, 0.785), v(0.08, 0.095), v(0.895, 0.905), v(0.044, 0.05), from: rule + 0.045)
         arrows(.thin, y: style.mid, inset: m, w: v(0.13, 0.18), h: v(0.09, 0.12), onBand)
         neighbours(style.with { $0.inset = m + v(0.16, 0.23); $0.color = onBand })
@@ -79,15 +79,15 @@ extension Canvas {
             bar(rule, y(0.93), ink, from: W / 2 - t / 2, to: W / 2 + t / 2)
             block(CGRect(x: W / 2 - t / 2, y: rule, width: t, height: y(0.93) - rule))
         }
-        if let number { drawBadge(number, x: W - side - 0.1 * k, y: y(0.17), size: 0.18 * k, region: .number) }
-        markIfRoom(x: side, y: y(0.07), h: 0.075 * k)
+        nameplate(x: side, top: y(0.06), h: 0.075 * k, y: y(v(0.05, 0.075)))
+        let badge = cornerBadge(inset: side, top: y(v(0.045, 0.065)), size: 0.16 * k)
         let address = design.locality.isEmpty ? "" : Typography.isCJK(design.locality) ? "（\(design.locality)）" : "(\(design.locality))"
-        var lead = big(y(v(0.20, 0.195)), v(0.205, 0.215) * k)
+        var lead = big(y(v(0.23, 0.195)), v(0.205, 0.215) * k)
         // Wider than usual: hand-lettered boards spread the name across the panel.
         if Typography.isCJK(lead.parts[0].text), lead.parts[0].text.count <= 4 { lead.parts[0].track = lead.parts[0].text.count == 2 ? v(1.15, 1.9) : lead.parts[0].text.count == 3 ? v(0.6, 1.1) : v(0.25, 0.6) }
-        stack([lead, .line(secondLine(y(v(0.40, 0.395)), 0.09 * k, track: v(0.9, 1.2))), .line(thirdLine(y(v(0.515, 0.505)), cap: 0.06 * k, caps: true)),
-               .line(Line(address, .locality, y: y(v(0.61, 0.605)), h: 0.05 * k, color: ink, weight: .medium, track: 0.05))],
-              area: y(0.05)...(rule - 0.03), from: side, to: W - side)
+        stack([lead, .line(secondLine(y(v(0.415, 0.395)), 0.085 * k, track: second.text.count <= 4 ? v(0.9, 1.2) : v(0.5, 0.6))), .line(thirdLine(y(v(0.515, 0.505)), cap: 0.06 * k, caps: true)),
+               .line(Line(address, .locality, y: y(v(0.61, 0.605)), h: 0.053 * k, color: ink, weight: .medium, track: 0.05))],
+              area: y(0.045)...(rule - 0.03), badge: badge, from: side, to: W - side)
         neighbours(NeighbourStyle(y1: y(0.80), h1: v(0.078, 0.085) * k, y2: y(v(0.905, 0.91)), cap2: v(0.042, 0.045) * k, area: (rule + 0.035)...y(0.965),
                                   inset: side, bareInset: side, color: ink, caps: true, centred: true, reach: W / 2 - 0.05))
     }
