@@ -17,6 +17,11 @@ enum Placement {
         return CGRect(x: max(visible.minX, (visible.midX - w / 2).rounded()), y: min(visible.maxY - h, (visible.midY - h / 2).rounded()), width: w, height: h)
     }
 
+    /// The display with the most room; the first (the main one) if several are equal.
+    static func biggest(of screens: [CGRect]) -> Int? {
+        screens.indices.max { (screens[$0].width * screens[$0].height, -$0) < (screens[$1].width * screens[$1].height, -$1) }
+    }
+
     /// Whether enough of the title bar is on a screen to drag the window by.
     static func isReachable(_ frame: CGRect, on screens: [CGRect]) -> Bool {
         let bar = CGRect(x: frame.minX, y: frame.maxY - 28, width: frame.width, height: 28)
@@ -37,8 +42,11 @@ enum Placement {
     /// Before the window is first shown SwiftUI may still move it; this frame wins.
     private var opening: CGRect?
 
-    /// The screen with the pointer: that's where the app was just opened from.
-    static var screen: NSScreen? { NSScreen.screens.first { NSMouseInRect(LaunchProbe.pointer ?? NSEvent.mouseLocation, $0.frame, false) } ?? .main ?? .screens.first }
+    /// Always the biggest display that is connected, wherever the app was opened from.
+    static var screen: NSScreen? {
+        let all = NSScreen.screens
+        return Placement.biggest(of: all.map(\.frame)).map { all[$0] }
+    }
 
     static func openingFrame(wanted: CGSize?) -> CGRect { Placement.frame(in: screen?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1440, height: 800), wanted: wanted) }
 

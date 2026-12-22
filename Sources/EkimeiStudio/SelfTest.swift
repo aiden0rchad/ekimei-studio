@@ -345,6 +345,9 @@ import SwiftUI
         }
         check(true, "window placement on \(screens.count) screens, six saved sizes each")
         check(place(wide, CGSize(width: 1500, height: 900)).size == CGSize(width: 1500, height: 900), "a size that fits is kept")
+        let big = CGRect(x: 0, y: 0, width: 5120, height: 1440), laptop = CGRect(x: 5120, y: 0, width: 1728, height: 1117)
+        check(Placement.biggest(of: [big, laptop]) == 0 && Placement.biggest(of: [laptop, big]) == 1, "opens on the biggest display, whichever is the main one")
+        check(Placement.biggest(of: [laptop]) == 0 && Placement.biggest(of: [laptop, laptop]) == 0 && Placement.biggest(of: []) == nil, "opens on the only display when the big one is unplugged")
         check(!Placement.isReachable(CGRect(x: 5300, y: 100, width: 1320, height: 820), on: [wide]), "a window left on an unplugged display is noticed")
         check(!Placement.isReachable(CGRect(x: 100, y: 900, width: 1320, height: 820), on: [wide]), "a title bar above the screen is noticed")
         check(Placement.isReachable(CGRect(x: -900, y: -500, width: 1320, height: 820), on: [wide]), "a window half off the screen by choice is left alone")

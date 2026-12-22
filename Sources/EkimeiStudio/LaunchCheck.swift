@@ -25,13 +25,11 @@ import SwiftUI
         tool("/usr/libexec/PlistBuddy", ["-c", "Set :CFBundleIdentifier \(identifier)", copy.appending(path: "Contents/Info.plist").path])
         tool("/usr/bin/codesign", ["--force", "--sign", "-", copy.path])
         func clear() { UserDefaults.standard.removePersistentDomain(forName: identifier) }
-        // One pointer position for all, as the window opens on the pointer's screen.
-        var pointer = NSEvent.mouseLocation
         func launch(_ what: String, _ extra: [String] = []) -> String {
             let p = Process(), out = home.appending(path: "report.txt")
             try? FileManager.default.removeItem(at: out)
             p.executableURL = copy.appending(path: "Contents/MacOS/EkimeiStudio")
-            p.arguments = ["--launch-probe", home.path, "--pointer", NSStringFromPoint(pointer)] + extra
+            p.arguments = ["--launch-probe", home.path] + extra
             do { try p.run(); p.waitUntilExit() } catch { return "\(error)" }
             let report = (try? String(contentsOf: out, encoding: .utf8)) ?? "no report (exit \(p.terminationStatus))"
             let parts = report.components(separatedBy: "\n")
@@ -47,10 +45,6 @@ import SwiftUI
         let poisoned = launch("poisoned NSWindow Frame main", ["--poison"])
         lines.append(poisoned == frames[0] ? "ok   ignores a saved position" : "FAIL a saved position moved the window")
         clear()
-        for (i, screen) in NSScreen.screens.enumerated() {
-            pointer = CGPoint(x: screen.frame.midX, y: screen.frame.midY)
-            _ = launch("opened from screen \(i + 1)")
-        }
         _ = launch("saved size 100000 x 100000", ["--size", "100000"])
         clear()
         _ = launch("resized to 1400 x 750 and moved", ["--resize"])
@@ -72,7 +66,6 @@ import SwiftUI
 @MainActor enum LaunchProbe {
     static let home = folder(after: "--launch-probe")
     static var isActive: Bool { home != nil }
-    static let pointer: CGPoint? = arguments.firstIndex(of: "--pointer").map { NSPointFromString(arguments[$0 + 1]) }
     private static var events: [String] = []
     /// Frames the window server had on screen, in order.
     private static var shown: [CGRect] = []
@@ -112,9 +105,11 @@ import SwiftUI
     private static func finish() {
         let w = WindowKeeper.shared.window
         let visible = w?.screen?.visibleFrame ?? .zero, f = w?.frame ?? .zero
+        let area = { (s: NSScreen) in s.frame.width * s.frame.height }
+        let biggest = w?.screen.map { s in NSScreen.screens.allSatisfy { area($0) <= area(s) } } ?? false
         let inside = visible.contains(f), centred = abs(f.midX - visible.midX) <= 1 && abs(f.midY - visible.midY) <= 1
         let steady = !shownBefore && shown.count == 1 && shown[0].size == f.size && shown[0].minX == f.minX, saved = UserDefaults.standard.string(forKey: "NSWindow Frame main")
-        let ok = inside && centred && steady && saved == nil && w?.minSize.width ?? 0 <= Placement.minimum.width && Backstage.seen.isEmpty
+        let ok = biggest && inside && centred && steady && saved == nil && w?.minSize.width ?? 0 <= Placement.minimum.width && Backstage.seen.isEmpty
         // A display goes away: the window is out of reach until the keeper hears of it.
         var back = true
         if let w {
@@ -129,7 +124,7 @@ import SwiftUI
             NotificationCenter.default.post(name: NSWindow.didEndLiveResizeNotification, object: w)
         }
         let menus = NSApp.mainMenu?.items.map { m in "  \(m.title): " + (m.submenu?.items.map(\.title).filter { !$0.isEmpty }.joined(separator: " | ") ?? "") } ?? []
-        let report = ["\(NSStringFromRect(f)) in \(NSStringFromRect(visible)) \(ok && back ? "[ok]" : "[FAIL]") inside \(inside), centred \(centred), no jump \(steady), position saved \(saved ?? "no")",
+        let report = ["\(NSStringFromRect(f)) in \(NSStringFromRect(visible)) \(ok && back ? "[ok]" : "[FAIL]") biggest display \(biggest), inside \(inside), centred \(centred), no jump \(steady), position saved \(saved ?? "no")",
                       "  “\(w?.title ?? "no window")”, station \(AppDelegate.model?.station?.name.kanji ?? "none"), minimum \(w.map { "\($0.minSize) content \($0.contentMinSize)" } ?? ""), \(Backstage.verdict)", "  on screen, from the top left: \(shown)\(shownBefore ? ", shown before the keeper had it" : "")"] + events + menus
         try? report.joined(separator: "\n").write(to: home!.appending(path: "report.txt"), atomically: true, encoding: .utf8)
         exit(0)
