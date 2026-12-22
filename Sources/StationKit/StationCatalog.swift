@@ -186,7 +186,7 @@ public final class StationCatalog: Sendable {
         // An operator name in its own brand colour would vanish on a panel of that colour.
         let surface = row.template == .panel || row.template == .topBand ? band : row.background
         let brandMark = row.mark ?? row.brand
-        let markColor = brandMark.contrast(with: surface) >= 2 ? brandMark : surface.readableInk
+        let markColor = brandMark.contrast(with: surface) >= 2.5 ? brandMark : surface.readableInk
         return SignStyle(
             template: row.template,
             palette: Palette(background: row.background, text: row.text, band: band, bandText: band.readableInk,

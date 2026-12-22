@@ -98,7 +98,7 @@ private func station(_ kanji: String, line: Int) throws -> Station {
         for s in all {
             let style = catalog.style(for: s), p = style.palette
             let surface = style.template == .panel || style.template == .topBand ? p.band : p.background
-            #expect(ratio(p.mark, surface) >= 2, "\(s.name.kanji)")
+            #expect(p.mark == surface.readableInk || ratio(p.mark, surface) >= 2.5, "\(s.name.kanji)")
         }
     }
 
