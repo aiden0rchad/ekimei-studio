@@ -60,23 +60,27 @@ extension Canvas {
 
     // MARK: JR
 
+    private var isJR: Bool { if case .jr = design.mark { true } else { false } }
+
     mutating func jrWest() {
         background()
         let top = v(0.71, 0.75)
         bar(top, 1, band)
-        let badge = v(0.17, 0.2)
-        if let number { drawBadge(number, x: W - m - Badge.size(number, height: badge).width / 2, y: 0.055 + badge / 2, size: badge, region: .number) }
+        let badge = v(0.155, 0.2)
+        func corner() -> BadgeSlot? { isJR ? cornerBadge(inset: v(0.102, m), top: v(0.063, 0.075), size: badge) : cornerBadge(top: v(0.05, 0.07), size: badge) }
         if long {
             // The mark stands just left of the name if the name leaves room, else in the corner.
             let h = 0.15, w = h * Shapes.jrAspect
             let name = Line(lead.text, lead.region, y: 0.27, h: 0.31, color: ink, weight: .lead, track: nil)
             let half = (shape(name, width: W - 2 * m)?.width ?? 0) / 2
             let x = W / 2 - half - 0.3 - w
-            if x >= m, case .jr = design.mark { mark(x: x, y: 0.125, h: h) } else { mark(x: m, y: 0.075, h: 0.14) }
-            stack([big(0.27, 0.31), .pair(secondLine(0.585, 0.155), thirdLine(0.585, cap: 0.13))], area: 0.04...(top - 0.035))
+            let slot: BadgeSlot?
+            if x >= m, isJR, number == nil { mark(x: x, y: 0.125, h: h); slot = nil } else { nameplate(top: 0.075, h: 0.14); slot = corner() }
+            stack([big(0.27, 0.31), .pair(secondLine(0.585, 0.155), thirdLine(0.585, cap: 0.13))], area: 0.04...(top - 0.035), badge: slot)
         } else {
-            mark(x: 0.068 * 1.5, y: 0.063, h: 0.089)
-            stack([big(0.357, 0.248), .pair(secondLine(0.584, 0.076, track: 0.2, justify: true), thirdLine(0.584, cap: 0.061))], area: 0.04...(top - 0.03))
+            nameplate(x: isJR ? 0.102 : m, top: 0.063, h: 0.089)
+            let slot = corner()
+            stack([big(0.357, 0.248), .pair(secondLine(0.584, 0.076, track: 0.2, justify: true), thirdLine(0.584, cap: 0.061))], area: 0.04...(top - 0.03), badge: slot)
         }
         arrows(.thin, y: v(0.832, 0.875), inset: v(0.09, m), w: v(0.139, 0.19), h: v(0.097, 0.135), onBand)
         neighbours(NeighbourStyle(y1: v(0.795, 0.832), h1: v(0.062, 0.085), y2: v(0.883, 0.935), cap2: v(0.040, 0.05), area: v(0.728, 0.768)...v(0.968, 0.975),
@@ -87,18 +91,23 @@ extension Canvas {
         background()
         let y0 = v(0.52, 0.50), y1 = v(0.71, 0.72), mid = (y0 + y1) / 2, inset = 0.04 * W, h = y1 - y0
         let forked = Side.allCases.contains { neighbours($0).count == 2 }
-        var ownLine = thirdLine(v(forked ? 0.87 : 0.83, forked ? 0.88 : 0.855), cap: v(0.075, forked ? 0.077 : 0.085)), latinY = ownLine.y, latinScale = 1.0, twoRows = false
+        // Own romaji and those of the neighbours stand on one baseline. Only if a neighbour's would become unreadable beside the own
+        // name do they go on a row below it.
+        var ownLine = thirdLine(v(forked ? 0.87 : 0.83, forked ? 0.88 : 0.855), cap: v(0.072, forked ? 0.077 : 0.085)), latinY = 0.0, latinScale = 1.0, twoRows = false
         func latinLine(_ side: Side) -> Line? {
             guard neighbours(side).count == 1, case let latin = neighbours(side)[0].name.neighbourLines(.kanji, caps: false).1, !latin.isEmpty else { return nil }
-            return Line(latin, side.region, y: latinY, h: v(0.052, 0.075) * latinScale, cap: v(0.044, 0.06) * latinScale, color: ink)
+            return Line(latin, side.region, y: latinY, h: v(0.054, 0.075) * latinScale, cap: v(0.045, 0.06) * latinScale, color: ink)
         }
-        // Long names get a line of their own, the neighbours' romaji go below it.
-        let beside = W / 2 - (shape(ownLine)?.width ?? 0) / 2 - 0.05 - inset - 0.02
-        if !ownLine.text.isEmpty, Side.allCases.contains(where: { latinLine($0).flatMap { shape($0)?.width } ?? 0 > beside / 0.6 }) {
+        func beside() -> Double { W / 2 - (shape(ownLine)?.width ?? 0) / 2 - 0.05 - inset - 0.02 }
+        func tightness() -> Double { Side.allCases.compactMap { latinLine($0).flatMap { shape($0, width: max(0.01, beside()))?.shrink } }.min() ?? 1 }
+        if !ownLine.text.isEmpty, tightness() < 0.95 { ownLine.h *= 0.85; ownLine.cap *= 0.85 }
+        if !ownLine.text.isEmpty, tightness() < v(0.8, 0.75) {
             let k = forked ? 0.65 : 0.85
             twoRows = true
-            ownLine.y = forked ? 0.85 : 0.795; ownLine.h *= k; ownLine.cap *= k
+            ownLine.y = forked ? 0.85 : 0.795; ownLine.h *= k / 0.85; ownLine.cap *= k / 0.85
             latinY = forked ? 0.94 : 0.92; latinScale = forked ? 0.85 : 1
+        } else {
+            latinY = ownLine.y + ownLine.cap / 2 - v(0.045, 0.06) / 2
         }
         let title = ownLine.text.isEmpty ? lineTitle : ""
         // Without anything under the band the composition moves down to stay balanced.
@@ -141,10 +150,12 @@ extension Canvas {
         }
 
         let code = !(number?.code ?? "").isEmpty
-        mark(x: m, y: v(0.045, 0.07), h: v(0.072, 0.12))
-        stack([big(v(code ? 0.25 : 0.24, 0.20) + drop, v(0.25, 0.26)), .line(secondLine(v(0.437, 0.415) + drop, v(0.06, 0.075)))], area: 0.04...(y0 + drop - 0.02),
-              badge: BadgeSlot(side: .left, size: code ? (forks(.left) ? v(0.30, 0.34) : v(0.345, 0.385)) : v(0.215, 0.25), wrapped: code,
-                               y: code ? (forks(.left) ? v(0.27, 0.225) : v(0.315, 0.245)) + drop : nil))
+        nameplate(top: v(0.045, 0.07), h: v(0.072, 0.12))
+        // Forks reach higher than the band: the name block moves up, clear of them.
+        let ceiling = (forked ? min(y0, mid - spread - branch / 2 - 0.005) : y0) + drop - 0.02, k = forked ? v(0.94, 0.92) : 1
+        stack([big(v(code ? 0.25 : 0.24, 0.20) + drop, v(0.25, 0.26) * k), .line(secondLine(v(0.437, 0.415) + drop, v(0.06, 0.075)))], area: 0.04...ceiling,
+              badge: BadgeSlot(size: code ? (forks(.left) ? v(0.30, 0.34) : v(0.345, 0.385)) : v(0.215, 0.25), nameCentredWhenLong: true, wrapped: code,
+                               drop: code ? (forks(.left) ? 0.02 : v(0.065, 0.045)) : 0))
         if title.isEmpty { put(ownLine, blocks: !twoRows) } else {
             var line = ownLine; line.text = title; line.region = .lineName
             put(line)
@@ -156,39 +167,52 @@ extension Canvas {
                 for (i, n) in list.enumerated() {
                     let c = mid + drop + (i == 0 ? -spread : spread)
                     let (first, latin) = n.name.neighbourLines(.kanji, caps: false)
-                    let a = x(side, inset + branch * (live ? 0.62 : 0.28)), b = x(side, forkX - spread + 0.03)
+                    let a = x(side, inset + branch * (live ? 0.62 : 0.28)), b = x(side, forkX - spread)
                     let lines = latin.isEmpty
                         ? [Line(first, side.region, y: c, h: branch * 0.5, color: onBand)]
-                        : [Line(first, side.region, y: c - branch * 0.16, h: branch * 0.42, color: onBand, track: 0.02),
-                           Line(latin, side.region, y: c + branch * 0.25, h: branch * 0.24, cap: branch * 0.19, color: onBand)]
+                        : [Line(first, side.region, y: c - branch * 0.16, h: branch * 0.40, color: onBand, track: 0.02),
+                           Line(latin, side.region, y: c + branch * 0.265, h: branch * 0.28, cap: branch * 0.235, color: onBand)]
                     for line in lines {
                         if let run = shape(line, width: abs(b - a)) { emit(run, line, x: side == .left ? a : a - run.width, y: line.y) }
                     }
                 }
-            } else if let n = list.first {
-                let first = n.name.neighbourLines(.kanji, caps: false).0
-                let a = x(side, inset + (live ? h * 0.62 : 0.05)), b = x(side, W / 2 - centre - 0.045)
-                put(Line(first, side.region, y: mid + drop, h: v(0.092, 0.12), color: onBand, track: 0.04), align: side == .left ? .left : .right,
-                    from: min(a, b), to: max(a, b), area: y0 + drop + 0.01...y1 + drop - 0.01)
-                if let line = latinLine(side) {
-                    let e = x(side, inset + 0.02), f = x(side, W / 2 - 0.05)
-                    put(line, align: side == .left ? .left : .right, from: min(e, f), to: max(e, f))
-                }
             }
         }
+        // Names inside the band: centred between the point and the square, in one size. Their romaji likewise share theirs.
+        func alike(_ lines: [Side: (line: Line, from: Double, to: Double)], _ draw: (Line, Side, Double, Double) -> Void) {
+            let sizes = lines.mapValues { shape($0.line, width: $0.to - $0.from)?.shrink ?? 1 }
+            for (side, l) in lines {
+                let k = Self.matched(sizes[side] ?? 1, sizes[side == .left ? .right : .left] ?? 1)
+                var line = l.line
+                line.h *= k; line.cap *= k
+                line.y += l.line.cap * (1 - k) / 2 * (line.color == ink ? 1 : 0)   // same baseline
+                draw(line, side, l.from, l.to)
+            }
+        }
+        var names: [Side: (line: Line, from: Double, to: Double)] = [:], latins = names
+        for side in Side.allCases {
+            guard neighbours(side).count == 1, let n = neighbours(side).first else { continue }
+            let a = x(side, inset + (isLive(side) ? h * 0.5 : 0.05)), b = x(side, W / 2 - centre - 0.045)
+            names[side] = (Line(n.name.neighbourLines(.kanji, caps: false).0, side.region, y: mid + drop, h: v(0.092, 0.12), color: onBand, track: 0.04), min(a, b), max(a, b))
+            if let line = latinLine(side) {
+                let e = x(side, inset + 0.02), f = x(side, twoRows ? W / 2 - 0.05 : W / 2 - (shape(ownLine)?.width ?? 0) / 2 - 0.05)
+                latins[side] = (line, min(e, f), max(e, f))
+            }
+        }
+        alike(names) { put($0, at: ($2 + $3) / 2, from: $2, to: $3, area: y0 + drop + 0.01...y1 + drop - 0.01) }
+        alike(latins) { put($0, align: $1 == .left ? .left : .right, from: $2, to: $3) }
     }
 
     mutating func jrCentral() {
         background()
         let y0 = v(0.56, 0.57), y1 = v(0.70, 0.72)
         bar(y0, y1, band)
-        mark(x: m, y: v(0.06, 0.09), h: v(0.095, 0.15))
-        let badge = v(0.2, 0.28)
-        if let number { drawBadge(number, x: W - m - Badge.size(number, height: badge).width / 2, y: v(0.06, 0.09) + badge / 2, size: badge, region: .number) }
-        stack([big(v(0.235, 0.225), v(0.21, 0.27)), .line(secondLine(v(0.445, 0.46), v(0.115, 0.135), track: 0.45))], area: 0.04...(y0 - 0.025))
+        nameplate(top: v(0.06, 0.09), h: v(0.095, 0.15))
+        let badge = cornerBadge(top: v(0.06, 0.09), size: v(0.17, 0.24))
+        stack([big(v(0.235, 0.225), v(0.21, 0.27)), .line(secondLine(v(0.445, 0.46), v(0.115, 0.135), track: 0.45))], area: 0.04...(y0 - 0.025), badge: badge)
         caption(y0, y1, cap: v(0.075, 0.085))
         neighbours(below(.kana, v(0.795, 0.80), v(0.078, 0.09), v(0.90, 0.905), v(0.042, 0.048), from: y1 + 0.02))
-        locality(v(0.90, 0.80), v(0.046, 0.065))
+        locality(v(0.90, 0.80), v(0.0495, 0.065))
     }
 
     mutating func jrCentralShinkansen() {
@@ -206,9 +230,9 @@ extension Canvas {
             }
         }
         let own = thirdLine(v(0.575, 0.585), cap: v(0.072, 0.085))
-        mark(x: m, y: v(0.06, 0.09), h: v(0.095, 0.15))
-        if let number { drawBadge(number, x: W - m - 0.1, y: 0.16, size: 0.2, region: .number) }
-        stack([big(v(0.235, 0.215), v(0.23, 0.25)), .line(secondLine(v(0.445, 0.43), v(0.072, 0.095))), .line(own)], area: 0.04...(y0 - 0.02))
+        nameplate(top: v(0.06, 0.09), h: v(0.095, 0.15))
+        let badge = cornerBadge(top: v(0.06, 0.09), size: v(0.17, 0.22))
+        stack([big(v(0.235, 0.215), v(0.23, 0.25)), .line(secondLine(v(0.445, 0.43), v(0.072, 0.095))), .line(own)], area: 0.04...(y0 - 0.02), badge: badge)
         neighbours(below(.kana, v(0.80, 0.83), v(0.078, 0.09), v(0.905, 0.93), v(0.042, 0.048), from: y1 + 0.02, to: 0.97))
     }
 
@@ -222,13 +246,12 @@ extension Canvas {
             disc(cx, mid, d: dot, onBand)
             block(CGRect(x: cx - dot / 2, y: mid - dot / 2, width: dot, height: dot))
         }
-        mark(x: m, y: v(0.06, 0.08), h: v(0.085, 0.14))
-        let badge = v(0.2, 0.27)
-        if let number { drawBadge(number, x: W - m - v(0.02, 0.05) - badge / 2, y: v(0.36, 0.33), size: badge, ringStroke: 0.12, region: .number) }
-        stack([big(v(0.21, 0.195), v(0.19, 0.23)), .line(secondLine(v(0.415, 0.44), v(0.105, 0.13), track: 0.4))], area: 0.04...(y0 - 0.025))
+        nameplate(top: v(0.06, 0.08), h: v(0.09, 0.14))
+        let badge = cornerBadge(top: v(0.06, 0.08), size: v(0.17, 0.24), ringStroke: 0.12)
+        stack([big(v(0.21, 0.195), v(0.19, 0.23)), .line(secondLine(v(0.415, 0.44), v(0.105, 0.13), track: 0.4))], area: 0.04...(y0 - 0.025), badge: badge)
         caption(y0, y1, cap: v(0.075, 0.09))
         neighbours(below(.kana, v(0.775, 0.82), v(0.078, 0.09), v(0.885, 0.925), v(0.044, 0.048), from: y1 + 0.025))
-        locality(0.90, v(0.046, 0.055))
+        locality(0.90, v(0.0495, 0.058))
     }
 
     mutating func jrShikoku() {
@@ -237,11 +260,10 @@ extension Canvas {
         let open = design.locality.isEmpty && foot.isEmpty   // nothing for the footer: the band takes its place
         let y0 = v(0.575, 0.60) + (open ? 0.05 : 0), y1 = open ? 1 : v(0.83, 0.84), dy = open ? 0.115 : 0
         bar(y0, y1, band)
-        mark(x: m, y: 0.06, h: v(0.09, 0.14))
-        let badge = v(0.21, 0.27)
-        if let number { drawBadge(number, x: W - m - v(0.0, 0.05) - badge / 2, y: v(0.31, 0.30), size: badge, ringStroke: 0.12, region: .number) }
+        nameplate(top: 0.06, h: v(0.09, 0.14))
+        let badge = cornerBadge(top: 0.06, size: v(0.17, 0.24), ringStroke: 0.12)
         stack([.line(secondLine(v(0.125, 0.105), v(0.062, 0.08), track: 0.3)), big(v(0.305, 0.30), v(0.21, 0.235)), .line(thirdLine(v(0.49, 0.505), cap: v(0.066, 0.075)))],
-              area: 0.04...(y0 - 0.025))
+              area: 0.04...(y0 - 0.025), badge: badge)
         arrows(.slimTriangle, y: v(0.7025, 0.72) + dy, inset: v(0.035, 0.05), w: v(0.06, 0.075), h: v(0.09, 0.11), onBand)
         neighbours(NeighbourStyle(y1: v(0.66, 0.685) + dy, h1: v(0.074, 0.088), y2: v(0.768, 0.785) + dy, cap2: v(0.042, 0.048), area: (y0 + 0.02)...(y1 - (open ? 0.05 : 0.018)),
                                   inset: v(0.125, 0.17), bareInset: v(0.1, 0.12), color: onBand, badge: v(0.12, 0.15), ringStroke: 0.12))
@@ -253,14 +275,13 @@ extension Canvas {
     mutating func jrKyushu() {
         background()
         let dark = band.contrast(bg) < 2 ? onBand : band
-        let badge = v(0.2, 0.25)
-        if let number { drawBadge(number, x: m + Badge.size(number, height: badge).width / 2, y: 0.06 + badge / 2, size: badge, region: .number) }
+        let badge = cornerBadge(.left, top: 0.06, size: v(0.17, 0.24))
         mark(x: W - m, y: 0.06, h: v(0.09, 0.14), align: .right)
         let address = design.locality.isEmpty ? "" : Typography.isCJK(design.locality) ? "（\(design.locality)）" : "(\(design.locality))"
         stack([big(v(0.185, 0.175), v(0.175, 0.20)), .line(thirdLine(v(0.345, 0.355), cap: v(0.056, 0.065), caps: true)),
                .line(secondLine(v(0.46, 0.49), v(0.092, 0.115), track: 0.4)),
-               .line(Line(address, .locality, y: v(0.563, 0.615), h: v(0.046, 0.055), color: ink, weight: .medium, track: 0.02))],
-              area: 0.04...v(0.62, 0.66))
+               .line(Line(address, .locality, y: v(0.563, 0.615), h: v(0.052, 0.058), color: ink, weight: .medium, track: 0.02))],
+              area: 0.04...v(0.62, 0.66), badge: badge)
         arrows(.slimTriangle, y: v(0.69, 0.66), inset: m, w: v(0.27 * W, 0.62), h: v(0.082, 0.1), dark)
         neighbours(below(.kana, v(0.81, 0.80), v(0.082, 0.10), v(0.91, 0.915), v(0.040, 0.046), from: v(0.75, 0.73)).with { $0.caps = true })
     }

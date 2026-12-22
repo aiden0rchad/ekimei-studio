@@ -102,6 +102,105 @@ func problems(_ d: SignDesign) -> [String] {
         }
     }
 
+    /// The station name stays in the middle, whatever the operator's written name and a corner badge do.
+    @Test(arguments: [TemplateID.jnr, .rural, .midBand, .thinLine, .panel, .jrWest])
+    func nameIsCentredBelowTextMark(_ t: TemplateID) throws {
+        for size in [SignSize.magnet, .long(for: t)] {
+            for mark in ["IGR", "Matsuura Railway", "Nagasaki Electric Tramway", "長崎電気軌道"] {
+                for name in ["十川", "薬師堂", "おろしまち", "ひがしおおがき", "湯の川温泉"] {
+                    for numbered in [false, true] where !numbered || t == .jrWest {
+                        var d = t.defaultDesign
+                        d.size = size
+                        d.mark = .text(mark)
+                        d.name = NameText(kanji: name, kana: "とがわ", romaji: "Togawa")
+                        d.lead = .kanji
+                        d.showsNumber = numbered
+                        d.number = StationNumber(symbol: "N", number: "02", shape: .ring, color: .ink)
+                        let art = SignRenderer.artwork(for: d)
+                        let lead = try #require(art.inks.first { $0.text == name }).bounds, own = try #require(art.regions[.mark])
+                        #expect(abs(lead.midX - size.width / 2) < 0.2, "\(t) \(mark) \(name) \(size.format)")
+                        #expect(own.minX < size.width * 0.1 && own.maxX < size.width * 0.58)
+                        #expect(own.height < size.height * 0.1, "one line only")
+                        #expect(!art.warnings.contains { $0.message.contains(mark) }, "readable: \(mark)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Badge and name are centred as a group, all other lines on the sign's axis, for short, normal and very long names.
+    @Test(arguments: TemplateID.allCases) func balance(_ t: TemplateID) throws {
+        let names = [
+            NameText(kanji: "津", kana: "つ", romaji: "Tsu"), NameText(kanji: "成田", kana: "なりた", romaji: "Narita"),
+            NameText(kanji: "東神奈川駅", kana: "ひがしかながわ", romaji: "Higashi-Kanagawa"),
+            NameText(kanji: "東京国際クルーズターミナル", kana: "とうきょうこくさいクルーズターミナル", romaji: "Tokyo International Cruise Terminal"),
+            NameText(kanji: "Sacramento Valley Station"),
+        ]
+        for size in [SignSize.magnet, .long(for: t)] {
+            for name in names {
+                for (numbered, mark) in [(false, OperatorMark.none), (true, .none), (false, .text("Nagano Electric Railway")), (true, .text("Nagano Electric Railway")), (true, .jr)] {
+                    for lead in LeadScript.allCases {
+                        var d = t.defaultDesign
+                        d.size = size; d.name = name; d.lead = lead; d.mark = mark; d.showsNumber = numbered
+                        d.palette.mark = d.palette.text
+                        d.number = StationNumber(symbol: "JO", number: "35", shape: .ring, color: .ink)
+                        let art = SignRenderer.artwork(for: d), W = size.width, axis = W / 2
+                        let label = Comment(rawValue: "\(t) \(size.format) \(name.kanji) \(lead) number \(numbered) mark \(mark)")
+                        let texts = art.inks.filter { [.name, .kana, .romaji].contains($0.region) }
+                        let main = try #require(texts.max { $0.bounds.height < $1.bounds.height }).bounds
+                        var group = main
+                        if let badge = art.regions[.number], abs(badge.midY - main.midY) < main.height * 0.5 {
+                            let paired = art.regions[.mark].map { ($0.midX < axis) != (badge.midX < axis) && abs($0.minY - badge.minY) < size.height * 0.08 && min(badge.minX, W - badge.maxX) < W * 0.08 } ?? false
+                            if !paired { group = group.union(badge) }
+                        }
+                        #expect(abs(group.midX - axis) <= W * (size.format == .long ? 0.061 : 0.01), label)
+                        #expect(main.minX >= W * 0.049 && main.maxX <= W * 0.951, label)
+                        // Lines at the same height belong together.
+                        var rows: [CGRect] = []
+                        for b in texts.map(\.bounds) where b != main {
+                            if let i = rows.firstIndex(where: { abs($0.midY - b.midY) < max($0.height, b.height) * 0.6 }) { rows[i] = rows[i].union(b) } else { rows.append(b) }
+                        }
+                        for row in rows { #expect(abs(row.midX - axis) <= W * 0.01, label) }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test(arguments: [TemplateID.jrWest, .jrEast, .midBand, .keio, .tokyoMetro, .panel]) func neighboursMatch(_ t: TemplateID) throws {
+        for (left, right) in [("とおの", "さぬきしろとりおんせん"), ("いよ", "おおつ"), ("ほんじょうわせだえき", "あんなかはるなえき")] {
+            var d = t.defaultDesign
+            d.arrows = .both
+            d.left = [Neighbor(name: NameText(kanji: left))]
+            d.right = [Neighbor(name: NameText(kanji: right))]
+            let art = SignRenderer.artwork(for: d)
+            // く and り differ in height, so compare what doesn't depend on the letters: nothing may be over 1.35 times the other.
+            let a = try #require(art.regions[.left]).height, b = try #require(art.regions[.right]).height
+            #expect(max(a, b) / min(a, b) < 1.35, "\(t) \(left) \(right)")
+        }
+    }
+
+    @Test(arguments: [
+        ("出雲科学館パークタウン前", "出雲科学館|パークタウン前"), ("ひろさきひがしこうまえ", "ひろさき|ひがしこうまえ"), ("やずこうこうまえ", "やず|こうこうまえ"),
+        ("東京ディズニーランド・ステーション", "東京ディズニーランド・|ステーション"), ("まえひらこうえん", "まえひら|こうえん"), ("ナゴヤドーム前矢田", "ナゴヤドーム|前矢田"), ("みなみあそみずのうまれるさと", "みなみあそみずの|うまれるさと"),
+        ("霞ヶ関霞ヶ関", "霞ヶ関|霞ヶ関"), ("Chojagahama Shiosai Hamanasu Koen-mae", "Chojagahama Shiosai|Hamanasu Koen-mae"),
+    ]) func lineBreaks(_ text: String, _ wanted: String) {
+        #expect(Typography.split(text, cjk: Typography.isCJK(text))?.joined(separator: "|") == wanted)
+    }
+
+    @Test func lineBreakRules() throws {
+        for text in ["ああああっあああ", "カーーーーーーーム", "あいうゃゅょっぁぃぅ", "人々々々々々々人", "駅」」」」」」前", "（（（（（（駅前", "しょうじょうじょうりょう"] {
+            guard let parts = Typography.split(text, cjk: true) else { continue }
+            #expect(parts.joined() == text)
+            let first = try #require(parts[1].first), last = try #require(parts[0].last)
+            #expect(!Typography.noStart.contains(first) && !Typography.noEnd.contains(last), "\(parts)")
+        }
+        #expect(Typography.split("カーー", cjk: true) == nil)
+        #expect(Typography.split("駅", cjk: true) == nil && Typography.split("", cjk: true) == nil)
+        // A katakana word stays whole while there's another place to break.
+        #expect(Typography.split("新ターミナル", cjk: true) == ["新", "ターミナル"])
+    }
+
     @Test func emptyAndStrangeInput() {
         for t in TemplateID.allCases {
             var d = t.defaultDesign

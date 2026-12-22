@@ -17,6 +17,7 @@ let results = await withTaskGroup(of: R.self) { g in
     return r } }
   var o = R(); for await r in g { o.w.merge(r.w, uniquingKeysWith: +); o.ex.merge(r.ex) { a, _ in a } }; return o }
 print("rendered", n*2, "in", Date().timeIntervalSince(t0))
+for f in ["mag", "long"] { print(f, "smaller than 6 pt:", results.w.filter { $0.key.hasPrefix(f+" Smaller") }.values.reduce(0, +)) }
 for (k,v) in results.w.sorted(by: { $0.value > $1.value }).prefix(25) { print(v, k, results.ex[k]!) }
 // palette contrast, one line per distinct look
 var seen = Set<String>()
