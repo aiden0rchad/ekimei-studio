@@ -6,6 +6,8 @@ right operator style, right line colour, right neighbours in the right direction
 made from scratch for any place in the world. Output goes to an xTool O1 Omni UV printer, reverse-printed on the back of clear acrylic.
 Done = `scripts/make_app.sh` yields a launchable `dist/Ekimei Studio.app`, and everything under Behaviour works.
 
+Also read `04-long-format.md`: every sign comes in two formats, Magnet (default) and Long sign. It overrides this file where they differ.
+
 ## Files
 Create/modify only `Sources/EkimeiStudio/**`, `scripts/make_app.sh`, `scripts/make_icon.swift`.
 Read only: `Sources/SignKit/**` (drawing, export), `Sources/StationKit/**` (database). Don't change those; report gaps instead.
