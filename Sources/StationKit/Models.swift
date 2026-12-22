@@ -6,6 +6,7 @@ public struct Operator: Identifiable, Hashable, Sendable {
     public let kind: String  // "jr", "private", "subway", "third-sector", ...
     public let mark: String  // "jr", "text" or "none"
     public let sort: Int
+    public let usesLongVowels: Bool  // its signs print Tōkyō rather than Tokyo
 }
 
 public enum LineType: Int, Sendable { case other = 0, shinkansen, rail, subway, tram, monorail }
@@ -30,6 +31,12 @@ public struct Station: Identifiable, Hashable, Sendable {
     public let locality: String
     public let latitude, longitude: Double
     public let seq: Int
+    /// The romaji with long vowels marked: Tōkyō. `name.romaji` is always the plain spelling.
+    public let romajiLong: String
+
+    public func name(longVowels: Bool) -> NameText {
+        NameText(kanji: name.kanji, kana: name.kana, romaji: longVowels ? romajiLong : name.romaji)
+    }
 }
 
 public struct SignStyle: Hashable, Sendable {

@@ -11,8 +11,8 @@ over a real platform, usually about 3 to 4 times as wide as it is tall.
 public enum SignFormat: String, Codable, CaseIterable, Sendable { case magnet, long }
 public extension SignSize {
   var format: SignFormat { get }
-  static let magnet = SignSize(width: 60, height: 40, cornerRadius: 3)
-  /// Long sign for a template: width 120 mm by default, height from the operator's real proportions, 2 mm corners.
+  static let magnet = SignSize(width: 60, height: 40, cornerRadius: 0)
+  /// Long sign for a template: width 120 mm by default, height from the operator's real proportions, square corners.
   static func long(for: TemplateID, width: Double = 120) -> SignSize      // height rounded to 0.5 mm
 }
 public extension TemplateID { var longAspect: Double { get } }
@@ -47,6 +47,6 @@ public extension TemplateID { var longAspect: Double { get } }
 - "Millimetres": width and height fields.
 - "Aspect ratio": ratio as two number fields "3.5 : 1" (any pair works, e.g. 16 : 9), a menu of common ratios (1:1, 3:2, 16:9, 2:1, 3:1, 3.5:1, 4:1), plus one
   dimension in mm, chosen by a "Width | Height" picker; the other is calculated and shown live, e.g. "120 x 34.3 mm".
-Both modes edit the same size, so switching modes never changes the sign. A lock button beside the mm fields keeps the ratio. Corner radius applies to all formats.
+Both modes edit the same size, so switching modes never changes the sign. A lock button beside the mm fields keeps the ratio. Corners are square (0 mm) by default in every format: the user wants sharp 90 degree corners, no rounding or chamfer. A corner radius field stays available.
 Fields accept decimals (0.1 mm steps), commit on Return or blur, and clamp to the allowed ranges with a short inline note ("Largest that fits the printer bed is
 400 x 320 mm") instead of an alert. "Save size as preset…" adds it to the size menu. Size changes are undoable, and the canvas previews them while editing.

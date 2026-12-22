@@ -206,10 +206,11 @@ extension Canvas {
         background()
         // Pale frame that follows the corners.
         let mm = 1 / design.size.height, inset = v(0.028, 0.035), t = max(v(0.013, 0.016), 0.3 * mm)
-        let radius = max(design.size.cornerRadius * mm - inset, v(0.04, 0.06))
+        let square = design.size.cornerRadius <= 0, radius = max(design.size.cornerRadius * mm - inset, v(0.04, 0.06))
         let frame = CGMutablePath()
         for d in [inset, inset + t] {
             let r = CGRect(x: d, y: d, width: W - 2 * d, height: 1 - 2 * d)
+            if square { frame.addRect(r); continue }
             frame.addRoundedRect(in: r, cornerWidth: max(0.01, radius - (d - inset)), cornerHeight: max(0.01, radius - (d - inset)))
         }
         fill(frame, ink.mixed(with: bg, 0.25), evenOdd: true)

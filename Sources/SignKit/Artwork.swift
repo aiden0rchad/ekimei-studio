@@ -65,10 +65,11 @@ public struct SignArtwork: Sendable {
 }
 
 extension SignSize {
-    /// The trimmed outline, optionally grown on all sides. The corner radius never exceeds half the shorter side.
+    /// The trimmed outline, optionally grown on all sides. Square corners stay square when grown; a radius never exceeds half the shorter side.
     func outline(grownBy grow: Double = 0, at origin: CGPoint = .zero) -> CGPath {
         let rect = CGRect(x: origin.x, y: origin.y, width: width, height: height).insetBy(dx: -grow, dy: -grow)
-        let r = min(max(0, cornerRadius) + max(0, grow), min(rect.width, rect.height) / 2)
+        guard cornerRadius > 0 else { return CGPath(rect: rect, transform: nil) }
+        let r = min(cornerRadius + max(0, grow), min(rect.width, rect.height) / 2)
         return CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
     }
 }

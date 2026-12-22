@@ -157,7 +157,7 @@ func problems(_ d: SignDesign) -> [String] {
         #expect(SignSize.magnet.format == .magnet && SignSize.magnet.aspect == 1.5)
         #expect(SignSize(width: 219, height: 100, cornerRadius: 0).format == .magnet)
         #expect(SignSize(width: 220, height: 100, cornerRadius: 0).format == .long)
-        #expect(SignSize.long(for: .jrWest) == SignSize(width: 120, height: 33.5, cornerRadius: 2))
+        #expect(SignSize.long(for: .jrWest) == SignSize(width: 120, height: 33.5, cornerRadius: 0))
         for t in TemplateID.allCases {
             let s = SignSize.long(for: t)
             #expect(s.format == .long && (s.height * 2).rounded() == s.height * 2 && abs(s.aspect - t.longAspect) < 0.1)
@@ -195,10 +195,32 @@ struct Pixels {
         let p = try Pixels(SignExporter.data(for: design, options: .init()))
         #expect(p.width == 1701 && p.height == 1134)
         #expect(abs(p.dpi - 720) < 0.1)
-        #expect(p.alpha(0, 0) == 0 && p.alpha(1700, 1133) == 0)
+        // Square corners by default: ink right into all four of them.
+        #expect(p.alpha(0, 0) == 255 && p.alpha(1700, 0) == 255 && p.alpha(0, 1133) == 255 && p.alpha(1700, 1133) == 255)
         // Opaque everywhere else, right up to the straight edges.
         #expect(p.alpha(850, 0) == 255 && p.alpha(850, 1133) == 255 && p.alpha(0, 567) == 255 && p.alpha(1700, 567) == 255)
         #expect((100..<1034).allSatisfy { y in (0..<1701).allSatisfy { p.alpha($0, y) == 255 } })
+    }
+
+    @Test(arguments: TemplateID.allCases) func squareCorners(_ t: TemplateID) throws {
+        for size in [SignSize.magnet, .long(for: t)] {
+            #expect(size.cornerRadius == 0)
+            for grow in [0.0, 0.2, 2] {
+                var corners = 0, curves = 0
+                size.outline(grownBy: grow).applyWithBlock { e in
+                    switch e.pointee.type {
+                    case .addCurveToPoint, .addQuadCurveToPoint: curves += 1
+                    case .closeSubpath: break
+                    default: corners += 1
+                    }
+                }
+                #expect(curves == 0 && corners >= 4)
+            }
+        }
+        var rounded = t.defaultDesign
+        rounded.size.cornerRadius = 3
+        let p = try Pixels(SignExporter.data(for: rounded, options: .init(format: .png, dpi: 100)))
+        #expect(p.alpha(0, 0) == 0)
     }
 
     @Test(arguments: [TemplateID.jrWest, .hankyu, .rural]) func mirrorIsExact(_ t: TemplateID) throws {

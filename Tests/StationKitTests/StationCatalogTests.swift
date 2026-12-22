@@ -86,6 +86,19 @@ private func station(_ kanji: String, line: Int) throws -> Station {
         #expect(all.contains { $0.locality == prefecture + municipality })
     }
 
+    @Test(arguments: [
+        (100201, "Tōkyō"), (100217, "Shin-Ōsaka"), (100922, "Fukui"), (2600206, "Ōokayama"), (2700133, "Kamiōoka"),
+        (1170209, "Nagato-Ōi"), (1141645, "Fuchū-Usaka"), (1160217, "JR-Sōjiji"), (9934406, "Sōunzan"), (1110905, "New Chitose Airport"),
+    ]) func longVowels(id: Int, expected: String) throws {
+        #expect(try #require(catalog.stationBy(id: id)).romajiLong == expected)
+    }
+
+    @Test func longVowelsFollowTheOperator() throws {
+        let size = SignSize(width: 60, height: 40, cornerRadius: 3), tokyo = try #require(catalog.stationBy(id: 100201))
+        #expect(catalog.design(for: tokyo, size: size).name.romaji == "Tōkyō")
+        #expect(catalog.design(for: tokyo, size: size, longVowels: false).name.romaji == "Tokyo")
+    }
+
     @Test func mixedScriptNames() throws {
         func kana(_ kanji: String) -> String? { all.first { $0.name.kanji == kanji }?.name.kana }
         #expect(kana("ニセコ") == "ニセコ")

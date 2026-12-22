@@ -13,17 +13,17 @@ from collections import Counter, defaultdict
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data/raw"
 OUT = ROOT / "Sources/StationKit/Resources/stations.sqlite"
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 SCHEMA = """
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
-CREATE TABLE operator(id INTEGER PRIMARY KEY, name_ja, name_en, short_ja, short_en, kind, mark, sort INTEGER);
+CREATE TABLE operator(id INTEGER PRIMARY KEY, name_ja, name_en, short_ja, short_en, kind, mark, sort INTEGER, long_vowels INTEGER);
 CREATE TABLE style(operator_id, line_id INTEGER NULL, line_type INTEGER NULL, template, sign_color, brand_color,
   accent_color, background, text_color, mark_color, lead, badge, shows_number INTEGER);
 CREATE TABLE line(id INTEGER PRIMARY KEY, operator_id, name_ja, name_kana, name_en, type INTEGER, color, loop INTEGER,
   sort INTEGER);
 CREATE TABLE station(id INTEGER PRIMARY KEY, group_id, line_id, sign_operator_id, kanji, kana, romaji,
-  symbol, number, code, badge_shape, badge_color, pref INTEGER, locality, lat REAL, lon REAL, seq INTEGER);
+  symbol, number, code, badge_shape, badge_color, pref INTEGER, locality, lat REAL, lon REAL, seq INTEGER, romaji_long);
 CREATE TABLE edge(from_id INTEGER, to_id INTEGER, through INTEGER, PRIMARY KEY(from_id,to_id));
 """
 
@@ -86,7 +86,8 @@ SYLLABLES.update({"シ": "shi", "チ": "chi", "ツ": "tsu", "フ": "fu", "ジ": 
                   "ヤ": "ya", "ユ": "yu", "ヨ": "yo", "ワ": "wa", "ヲ": "o", "ン": "n", "ヴ": "vu", "・": "-"})
 
 
-def hepburn(katakana):
+def spell(katakana):
+    """Letter by letter, long vowels still written out: トウキョウ -> toukyou."""
     out = ""
     for i, c in enumerate(katakana):
         if c in "ャュョ":
@@ -100,8 +101,48 @@ def hepburn(katakana):
             out += SYLLABLES[c]
     out = re.sub(r"\*(ch)", r"t\1", out)
     out = re.sub(r"\*(.)", r"\1\1", out)
-    out = re.sub(r"n(?=[bmp])", "m", out)
+    return out
+
+
+def hepburn(katakana):
+    out = re.sub(r"n(?=[bmp])", "m", spell(katakana))
     return re.sub(r"ou|oo", "o", re.sub(r"uu", "u", out)).capitalize()
+
+
+def source_long(s, romaji):
+    """The dataset's own marked spelling, where it is the same name."""
+    marked = strip_subtitle(s["station_name_r"] or "").replace("・", "-").translate(str.maketrans("ôûÔÛ", "ōūŌŪ"))
+    return marked if marked.translate(str.maketrans("ōūŌŪ", "ouOU")) == romaji else romaji
+
+
+def long_vowels(romaji, katakana):
+    """Add the bars JR signs print: ('Tokyo', 'トウキョウ') -> 'Tōkyō'. None when the name isn't a plain reading (Narita Airport)."""
+    for letters, spelled in SPELLED.items():
+        if katakana.startswith(spelled) and re.match(rf"{letters}\b", romaji):
+            rest = long_vowels(romaji[len(letters):], katakana[len(spelled):])
+            return rest and letters + rest
+    try:
+        full = re.sub(r"[^a-z]", "", spell(katakana))
+    except KeyError:
+        return None
+    out, j = "", 0
+    for i, c in enumerate(romaji):
+        a = c.lower()
+        if not a.isalpha():
+            out += c
+            continue
+        if full[j:j + 1] != a and not (a == "m" and full[j:j + 1] == "n"):
+            return None
+        rest = re.sub(r"[^a-z]", "", romaji[i + 1:].lower())
+        long = a in "ou" and full[j + 1:j + 2] in ({"o", "u"} if a == "o" else {"u"}) and full[j + 1] != rest[:1]
+        # Three in a row: かみおおおか is Kami-ō-oka, but ながとおおい is Nagato-Ōi.
+        if full[j:j + 3] == a * 3 and rest[:1] == a:
+            long = a == "u" or romaji[i + 1].isalpha()
+        if full[j:j + 3] == "ouu" and rest[:1] == "u":  # そううん is Sō-un
+            long = True
+        out += c.translate(str.maketrans("ouOU", "ōūŌŪ")) if long else c
+        j += 2 if long else 1
+    return out if j == len(full) else None
 
 
 # ---------------------------------------------------------------- places
@@ -245,7 +286,8 @@ def build(topology_path, operators_path):
         for fix in o.get("lineColorFixes") or {}:
             if not any(l["line_name"] == fix and int(l["company_cd"]) == cd for l in lines.values()):
                 bad.append(f"operator {cd}: lineColorFixes names an unknown line {fix}")
-        operator_rows.append((cd, c["company_name"], c["company_name_en"], o["shortJa"], o["shortEn"], o["kind"], o["mark"], int(c["e_sort"])))
+        operator_rows.append((cd, c["company_name"], c["company_name_en"], o["shortJa"], o["shortEn"], o["kind"], o["mark"], int(c["e_sort"]),
+                              int(o["mark"] == "jr" or bool(o.get("longVowels")))))
         for s in o["styles"]:
             where = f"style of operator {cd} {o['shortEn']}"
             if s["template"] not in templates: bad.append(f"{where}: unknown template {s['template']}")
@@ -317,6 +359,8 @@ def build(topology_path, operators_path):
             if strip_subtitle(s["station_name"]) != s["station_name"]:
                 reading = reading.split("\u3000")[0]
             reading = reading.replace("\u3000", "")
+            if "kana" in fix:
+                reading = "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in fix["kana"])
             kana = fix.get("kana") or kana_reading(kanji, reading)
             romaji = fix.get("romaji") or plain_latin(strip_subtitle(s["station_name_rn"] or ""))
             if not romaji:
@@ -332,7 +376,8 @@ def build(topology_path, operators_path):
             station_rows.append((
                 i, int(s["station_g_cd"]), cd, sign_op, kanji, kana, romaji, symbol, number, s["three_letter_code"],
                 badge_shape(pick_style(operators[sign_op], l), shape),
-                colour(badge_colour or line_colour, f"badge of line {cd}"), pref, place, float(s["lat"]), float(s["lon"]), seq))
+                colour(badge_colour or line_colour, f"badge of line {cd}"), pref, place, float(s["lat"]), float(s["lon"]), seq,
+                long_vowels(romaji, reading) or (romaji if fix.get("romaji") else source_long(s, romaji))))
     if bad:
         fail(bad)
 

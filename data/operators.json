@@ -22,7 +22,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "2",
@@ -60,7 +61,8 @@
     "showsNumber": false
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "3",
@@ -98,7 +100,8 @@
     "showsNumber": false
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "4",
@@ -138,7 +141,8 @@
   ],
   "lineColorFixes": {
    "山陽新幹線": "#0072BC"
-  }
+  },
+  "longVowels": true
  },
  {
   "company_cd": "5",
@@ -163,7 +167,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "6",
@@ -217,7 +222,8 @@
     "showsNumber": false
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "11",
@@ -259,7 +265,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "12",
@@ -284,7 +291,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "13",
@@ -309,7 +317,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "14",
@@ -334,7 +343,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "15",
@@ -359,7 +369,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "16",
@@ -384,7 +395,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "17",
@@ -409,7 +421,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "18",
@@ -434,7 +447,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "19",
@@ -484,7 +498,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "21",
@@ -509,7 +524,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "22",
@@ -534,7 +550,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "23",
@@ -559,7 +576,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "24",
@@ -584,7 +602,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "25",
@@ -609,7 +628,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "26",
@@ -634,7 +654,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "100",
@@ -1087,7 +1108,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": false
  },
  {
   "company_cd": "120",
@@ -2901,7 +2923,8 @@
      99611
     ]
    }
-  ]
+  ],
+  "longVowels": false
  },
  {
   "company_cd": "196",
@@ -4142,7 +4165,8 @@
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {},
+  "longVowels": true
  },
  {
   "company_cd": "250",

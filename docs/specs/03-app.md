@@ -42,7 +42,7 @@ Copy: short, sentence case, plain English. No exclamation marks.
 
 **Detail: the canvas**
 - The sign centred on `Color(nsColor: .underPageBackgroundColor)`, fit with margin, drawn from vector (crisp at any scale), looking like
-  a real acrylic piece: soft contact shadow, 1px inner edge highlight. Subtle; no glare streaks.
+  a real acrylic piece: soft contact shadow, 1px inner edge highlight, sharp square corners following the design's own radius. Subtle; no glare streaks.
 - Click a neighbour on the sign -> go to that station (when the design came from the database). Click the name/number/mark/line -> the
   inspector scrolls to and focuses that field. Pointer turns to a hand and a faint rounded outline shows on hover. Use `SignArtwork.regions`.
 - Under the sign one quiet row: "60 x 40 mm", and a segmented control "Front | As printed". As printed shows the mirrored art.
@@ -52,7 +52,8 @@ Copy: short, sentence case, plain English. No exclamation marks.
 - Empty state on first launch: don't show one. Open Fukui, Hokuriku Shinkansen (station id 100922).
 
 **Inspector** (280-340) `Form` with `.formStyle(.grouped)`:
-1. Station: Name, Reading, Romaji; Number (symbol, number, code, badge shape); Locality if the template shows it.
+1. Station: Name, Reading, Romaji, with a "Long vowel marks (Tōkyō)" switch for database stations (default from `Operator.usesLongVowels`; re-derive own and
+   neighbour romaji through `catalog.design(for:size:longVowels:)`, leaving hand-edited text alone); Number (symbol, number, code, badge shape); Locality if the template shows it.
 2. Directions: for Left and Right: menu of candidates (previous, next, junction branches, neighbours of the same station on other
    lines, "End of line", "Custom…") then its text fields. "Swap directions" button with caption "Signs on the opposite platform are
    mirrored left to right."
@@ -73,7 +74,7 @@ Copy: short, sentence case, plain English. No exclamation marks.
    Put the logic in `Recolor.swift` as a pure function `SignDesign.recolored(from original: SignDesign, main: RGB) -> SignDesign`, always computed from the original so
    repeated changes don't drift. Its result must be right for jrWest, jrEast (band changes, line-colour square stays), tokyoMetro, keikyu (panel changes) and hankyu.
 5. Fonts: Japanese and Latin family pickers (installed families only).
-6. Size: preset menu (60 x 40, 70 x 47, 80 x 53, 90 x 60, Custom), width, height, corner radius in mm, "Lock proportions".
+6. Size: preset menu (60 x 40, 70 x 47, 80 x 53, 90 x 60, Custom), width, height, corner radius in mm (default 0: sharp 90 degree corners, never rounded unless the user asks), "Lock proportions".
 An edited design shows "Edited" beside the title and a "Revert to original" button. Changing station discards edits only after they've
 been put in the undo stack. Everything supports Undo/Redo.
 

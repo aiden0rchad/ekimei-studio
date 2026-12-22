@@ -41,11 +41,11 @@ public final class StationCatalog: Sendable {
     public init(databaseURL: URL) throws {
         let db = try Database(url: databaseURL)
         let version = try db.rows("SELECT value FROM meta WHERE key = 'schema_version'") { $0.text(0) }
-        guard version == ["1"] else { throw StationCatalogError.unreadable("schema version \(version.first ?? "missing")") }
+        guard version == ["2"] else { throw StationCatalogError.unreadable("schema version \(version.first ?? "missing")") }
 
-        operators = try db.rows("SELECT id, name_ja, name_en, short_ja, short_en, kind, mark, sort FROM operator ORDER BY sort, id") {
+        operators = try db.rows("SELECT id, name_ja, name_en, short_ja, short_en, kind, mark, sort, long_vowels FROM operator ORDER BY sort, id") {
             Operator(id: $0.int(0), nameJa: $0.text(1), nameEn: $0.text(2), shortJa: $0.text(3), shortEn: $0.text(4),
-                     kind: $0.text(5), mark: $0.text(6), sort: $0.int(7))
+                     kind: $0.text(5), mark: $0.text(6), sort: $0.int(7), usesLongVowels: $0.int(8) != 0)
         }
         lines = try db.rows("SELECT id, operator_id, name_ja, name_kana, name_en, type, color, loop, sort FROM line ORDER BY sort, id") {
             Line(id: $0.int(0), operatorID: $0.int(1), name: NameText(kanji: $0.text(2), kana: $0.text(3), romaji: $0.text(4)),
@@ -53,7 +53,7 @@ public final class StationCatalog: Sendable {
         }
         stations = try db.rows("""
             SELECT s.id, group_id, line_id, sign_operator_id, kanji, kana, romaji, symbol, number, code, badge_shape, badge_color,
-                   pref, locality, lat, lon, seq
+                   pref, locality, lat, lon, seq, romaji_long
             FROM station s JOIN line l ON l.id = line_id ORDER BY l.sort, l.id, seq
             """) { row in
             let number = row.text(8).isEmpty ? nil : StationNumber(
@@ -62,7 +62,8 @@ public final class StationCatalog: Sendable {
             return Station(
                 id: row.int(0), groupID: row.int(1), lineID: row.int(2), signOperatorID: row.int(3),
                 name: NameText(kanji: row.text(4), kana: row.text(5), romaji: row.text(6)), number: number,
-                prefecture: row.int(12), locality: row.text(13), latitude: row.double(14), longitude: row.double(15), seq: row.int(16))
+                prefecture: row.int(12), locality: row.text(13), latitude: row.double(14), longitude: row.double(15), seq: row.int(16),
+                romajiLong: row.text(17))
         }
         let styleRows = try db.rows("""
             SELECT operator_id, line_id, line_type, template, sign_color, brand_color, accent_color, background, text_color,
@@ -189,11 +190,15 @@ public final class StationCatalog: Sendable {
             mark: mark, lead: row.lead, showsNumber: row.showsNumber)
     }
 
-    public func design(for station: Station, size: SignSize) -> SignDesign {
+    /// `longVowels` picks between Tōkyō and Tokyo; nil follows the operator's own signs.
+    public func design(for station: Station, size: SignSize, longVowels: Bool? = nil) -> SignDesign {
         let style = style(for: station)
-        func neighbors(_ list: [Station]) -> [Neighbor] { list.prefix(2).map { Neighbor(name: $0.name, number: $0.number) } }
+        let long = longVowels ?? operatorBy(id: station.signOperatorID)?.usesLongVowels ?? false
+        func neighbors(_ list: [Station]) -> [Neighbor] {
+            list.prefix(2).map { Neighbor(name: $0.name(longVowels: long), number: $0.number) }
+        }
         return SignDesign(
-            template: style.template, name: station.name, left: neighbors(previous(of: station)), right: neighbors(next(of: station)),
+            template: style.template, name: station.name(longVowels: long), left: neighbors(previous(of: station)), right: neighbors(next(of: station)),
             arrows: .both, lead: style.lead, number: station.number, showsNumber: style.showsNumber, mark: style.mark,
             lineName: lineBy(id: station.lineID)?.name ?? NameText(), locality: station.locality, palette: style.palette, size: size)
     }

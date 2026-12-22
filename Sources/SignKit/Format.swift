@@ -7,7 +7,7 @@ public extension SignSize {
     static let allowedWidth = 20.0...400.0
     static let allowedHeight = 15.0...320.0
 
-    static let magnet = SignSize(width: 60, height: 40, cornerRadius: 3)
+    static let magnet = SignSize(width: 60, height: 40, cornerRadius: 0)
 
     var aspect: Double { height > 0 ? width / height : 1 }
     /// Wide signs use the layout of the real overhead sign, others the magnet layout.
@@ -15,7 +15,7 @@ public extension SignSize {
 
     /// Long sign with the operator's real proportions; the height is rounded to 0.5 mm.
     static func long(for template: TemplateID, width: Double = 120) -> SignSize {
-        SignSize(width: width, height: (width / template.longAspect * 2).rounded() / 2, cornerRadius: 2)
+        SignSize(width: width, height: (width / template.longAspect * 2).rounded() / 2, cornerRadius: 0)
     }
 }
 
