@@ -36,3 +36,17 @@ public extension TemplateID { var longAspect: Double { get } }
 - Changing template in Long sign keeps the width and takes the new template's height, unless the size is custom.
 - The print sheet mixes formats: pack rows by height, biggest first; signs may be rotated 90 degrees only if they don't fit otherwise (bed 330 x 420 mm).
 - Snapshot mode adds: long sign jrWest, long sign Shinjuku Yamanote.
+
+## Custom size and aspect ratio (added on request)
+**SignKit**: layouts must stay correct at any ratio from 1:1 to 6:1 (magnet layout below 2.2, long layout from 2.2). Outside the tuned ranges
+(1.3-2.0 and 2.2-4.5) it's enough that nothing overlaps, clips or leaves the trim area. Add to the test matrix: 1.0, 2.19, 6.0.
+`SignSize` helpers in Format.swift: `var aspect: Double`; `static let allowedAspect = 1.0...6.0`; `static let allowedWidth = 20.0...400.0`; `static let allowedHeight = 15.0...320.0`
+(bed 330 x 420 mm, so a sign up to 400 mm long fits along the 420 mm side); corner radius clamps to half the shorter side.
+
+**App**: the format control is "Magnet | Long sign | Custom". Custom shows a "Set by" picker with two modes:
+- "Millimetres": width and height fields.
+- "Aspect ratio": ratio as two number fields "3.5 : 1" (any pair works, e.g. 16 : 9), a menu of common ratios (1:1, 3:2, 16:9, 2:1, 3:1, 3.5:1, 4:1), plus one
+  dimension in mm, chosen by a "Width | Height" picker; the other is calculated and shown live, e.g. "120 x 34.3 mm".
+Both modes edit the same size, so switching modes never changes the sign. A lock button beside the mm fields keeps the ratio. Corner radius applies to all formats.
+Fields accept decimals (0.1 mm steps), commit on Return or blur, and clamp to the allowed ranges with a short inline note ("Largest that fits the printer bed is
+400 x 320 mm") instead of an alert. "Save size as preset…" adds it to the size menu. Size changes are undoable, and the canvas previews them while editing.
