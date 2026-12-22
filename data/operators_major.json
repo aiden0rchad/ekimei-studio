@@ -686,5 +686,48 @@
    }
   ],
   "lineColorFixes": {}
+ },
+ {
+  "company_cd": "195",
+  "shortJa": "京都市営地下鉄",
+  "shortEn": "Kyoto Municipal Subway",
+  "mark": "text",
+  "kind": "subway",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Kita-oji-STA_Name-sign.jpg",
+  "lineColorFixes": {
+   "京都市営地下鉄烏丸線": "#3CB371",
+   "京都市営地下鉄東西線": "#FF4500"
+  },
+  "styles": [
+   {
+    "signColor": "brand",
+    "brandColor": "#F5C518",
+    "accentColor": "#3CB371",
+    "background": "#1A1A1A",
+    "textColor": "#F5C518",
+    "markColor": "#F5C518",
+    "lead": "kana",
+    "badge": "filledCircle",
+    "showsNumber": true,
+    "template": "midBand",
+    "lineType": null
+   },
+   {
+    "signColor": "line",
+    "brandColor": "#F5C518",
+    "accentColor": null,
+    "background": "#FFFFFF",
+    "textColor": "#1A1A1A",
+    "markColor": null,
+    "lead": "kanji",
+    "badge": "filledCircle",
+    "showsNumber": true,
+    "template": "midBand",
+    "lineIds": [
+     99611
+    ]
+   }
+  ]
  }
 ]
