@@ -25,7 +25,8 @@ import SwiftUI
             Backstage.hide(child); super.addChildWindow(child, ordered: place); Backstage.hide(child)
         }
         func place(_ size: CGSize) {
-            setFrame(Placement.frame(in: NSScreen.main?.visibleFrame ?? CGRect(origin: .zero, size: size), wanted: size, minimum: size), display: true)
+            let sharpest = NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor }
+            setFrame(Placement.frame(in: sharpest?.visibleFrame ?? CGRect(origin: .zero, size: size), wanted: size, minimum: size), display: true)
         }
         override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
     }

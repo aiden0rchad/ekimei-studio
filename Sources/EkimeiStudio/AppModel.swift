@@ -93,7 +93,8 @@ struct NeighborChoice: Identifiable, Hashable { var id: Int; var label: String; 
 
     var subtitle: String {
         guard let line, let railway else { return doc.savedID == nil ? "Custom sign" : "Custom sign, in My signs" }
-        return "\(line.name.romaji), \(railway.shortEn)"
+        // "Tokyo Metro Ginza Line" says whose it is already.
+        return line.name.romaji.hasPrefix(railway.shortEn) ? line.name.romaji : "\(line.name.romaji), \(railway.shortEn)"
     }
 
     var windowTitle: String { place == .sheet ? "Print sheet" : doc.displayName }
