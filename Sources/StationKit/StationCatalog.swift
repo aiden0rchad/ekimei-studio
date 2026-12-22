@@ -183,10 +183,14 @@ public final class StationCatalog: Sendable {
         case "text": .text(op!.shortEn)
         default: .none
         }
+        // An operator name in its own brand colour would vanish on a panel of that colour.
+        let surface = row.template == .panel || row.template == .topBand ? band : row.background
+        let brandMark = row.mark ?? row.brand
+        let markColor = brandMark.contrast(with: surface) >= 2 ? brandMark : surface.readableInk
         return SignStyle(
             template: row.template,
             palette: Palette(background: row.background, text: row.text, band: band, bandText: band.readableInk,
-                             accent: accent, mark: row.mark ?? row.brand),
+                             accent: accent, mark: markColor),
             mark: mark, lead: row.lead, showsNumber: row.showsNumber)
     }
 
@@ -201,5 +205,12 @@ public final class StationCatalog: Sendable {
             template: style.template, name: station.name(longVowels: long), left: neighbors(previous(of: station)), right: neighbors(next(of: station)),
             arrows: .both, lead: style.lead, number: station.number, showsNumber: style.showsNumber, mark: style.mark,
             lineName: lineBy(id: station.lineID)?.name ?? NameText(), locality: station.locality, palette: style.palette, size: size)
+    }
+}
+
+private extension RGB {
+    /// WCAG contrast ratio, 1 to 21.
+    func contrast(with other: RGB) -> Double {
+        (max(luminance, other.luminance) + 0.05) / (min(luminance, other.luminance) + 0.05)
     }
 }
