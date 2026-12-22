@@ -438,24 +438,24 @@
  },
  {
   "company_cd": "19",
-  "shortJa": "相模鉄道",
+  "shortJa": "相鉄",
   "shortEn": "Sotetsu",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Sagami_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "template": "panel",
+    "signColor": "brand",
+    "brandColor": "#142C9A",
+    "accentColor": "#F08300",
+    "background": "#142C9A",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "square",
     "showsNumber": true
    }
   ],
@@ -638,49 +638,49 @@
  },
  {
   "company_cd": "100",
-  "shortJa": "舞浜リゾートライン",
+  "shortJa": "ディズニーリゾートライン",
   "shortEn": "Disney Resort Line",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "monorail-agt",
   "confidence": "guess",
   "source": null,
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#004499",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "101",
-  "shortJa": "札幌市交通局",
-  "shortEn": "Sapporo City Transportation Bureau",
+  "shortJa": "札幌市営地下鉄",
+  "shortEn": "Sapporo Subway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "subway",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Sapporo_Municipal_Subway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "thinLine",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "brandColor": "#1E1E20",
+    "accentColor": "#F2D338",
+    "background": "#1E1E20",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -688,24 +688,24 @@
  },
  {
   "company_cd": "102",
-  "shortJa": "函館市交通局",
-  "shortEn": "Hakodate City Tram Department",
+  "shortJa": "函館市電",
+  "shortEn": "Hakodate City Tram",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "tram",
   "confidence": "guess",
   "source": null,
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#004896",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -716,22 +716,22 @@
   "shortJa": "津軽鉄道",
   "shortEn": "Tsugaru Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:TsugaruTetsudoKanagiSignboard.JPG",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#1F2F6B",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -741,21 +741,21 @@
   "shortJa": "弘南鉄道",
   "shortEn": "Konan Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Konan_Undo-Koen-mae-STA_Name-sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#F6C9A0",
     "accentColor": null,
-    "background": "#FFFFFF",
+    "background": "#FBE3CC",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": null,
     "showsNumber": true
    }
   ],
@@ -767,21 +767,21 @@
   "shortEn": "IGR",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:IGR_Shibutami_eqm.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "signColor": "brand",
+    "brandColor": "#24408E",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -792,24 +792,26 @@
   "shortEn": "Aoimori Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Aoimori_Railway",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "signColor": "brand",
+    "brandColor": "#33CBF4",
+    "accentColor": "#1F7A5C",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {
+   "青い森鉄道線": "#33CBF4"
+  }
  },
  {
   "company_cd": "109",
@@ -817,21 +819,21 @@
   "shortEn": "Santetsu",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:%E4%B8%89%E9%99%B8%E9%89%84%E9%81%93%E5%A0%80%E5%86%85%E9%A7%8520200724-P1100492.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#EC6821",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -839,24 +841,24 @@
  {
   "company_cd": "110",
   "shortJa": "秋田内陸縦貫鉄道",
-  "shortEn": "Akita Nairiku Jukan Tetsudo",
+  "shortEn": "Akita Nairiku Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Maedaminami_Station8.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "topBand",
+    "signColor": "brand",
+    "brandColor": "#E8C92E",
+    "accentColor": "#990000",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -864,24 +866,24 @@
  {
   "company_cd": "111",
   "shortJa": "由利高原鉄道",
-  "shortEn": "Yuri Kōgen Railway",
+  "shortEn": "Yuri Kogen Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:YashimaStationSignboard.JPG",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#B5E61D",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -892,21 +894,21 @@
   "shortEn": "Yamagata Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Yamagata-Railway_Akayu-STA_Name-sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "thinLine",
+    "signColor": "brand",
+    "brandColor": "#2436A8",
+    "accentColor": "#F892F4",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -917,45 +919,45 @@
   "shortEn": "Abukuma Express",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Abukuma_Niida-STA_Name-sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#2A6FC0",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "115",
-  "shortJa": "仙台市交通局",
-  "shortEn": "Sendai City Transportation Bureau",
+  "shortJa": "仙台市地下鉄",
+  "shortEn": "Sendai Subway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "subway",
+  "confidence": "verified",
+  "source": "https://ja.wikipedia.org/wiki/%E4%BB%99%E5%8F%B0%E5%B8%82%E5%9C%B0%E4%B8%8B%E9%89%84%E6%9D%B1%E8%A5%BF%E7%B7%9A",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#317C66",
+    "accentColor": "#00B1DD",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -966,22 +968,22 @@
   "shortJa": "福島交通",
   "shortEn": "Fukushima Transportation",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Fukushima_Hirano-STA_Name-sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#BFBFFF",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -992,21 +994,21 @@
   "shortEn": "Aizu Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Rokujizouson_sta_sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "thinLine",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#265613",
+    "accentColor": "#E3C62F",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1017,21 +1019,21 @@
   "shortEn": "Sendai Airport Transit",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:%E4%BB%99%E5%8F%B0%E7%A9%BA%E6%B8%AF%E9%A7%85_%E9%A7%85%E5%90%8D%E6%A8%99_20250209.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#2A5CAA",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1092,22 +1094,22 @@
   "shortJa": "秩父鉄道",
   "shortEn": "Chichibu Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Chichibu_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#0054A6",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1117,21 +1119,21 @@
   "shortJa": "埼玉高速鉄道",
   "shortEn": "Saitama Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "subway",
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Saitama-railway-SR21-Minami-hatogaya-station-platform-20230505-122237.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jnr",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#3565AD",
     "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "background": "#22242A",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1143,45 +1145,45 @@
   "shortEn": "Isumi Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Isumi_Railway_Kazusa-Nakano_station_station_name_sign.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#FFDC00",
+    "accentColor": "#2E8B57",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "123",
-  "shortJa": "首都圏新都市鉄道",
+  "shortJa": "つくばエクスプレス",
   "shortEn": "Tsukuba Express",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Metropolitan_Intercity_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "template": "panel",
+    "signColor": "brand",
+    "brandColor": "#C4281A",
+    "accentColor": "#273E6C",
+    "background": "#C4281A",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": null,
     "showsNumber": true
    }
   ],
@@ -1189,24 +1191,24 @@
  },
  {
   "company_cd": "124",
-  "shortJa": "横浜高速鉄道",
-  "shortEn": "Minatomirai",
+  "shortJa": "みなとみらい線",
+  "shortEn": "Minatomirai Line",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "partial",
+  "source": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E9%AB%98%E9%80%9F%E9%89%84%E9%81%93%E3%81%BF%E3%81%AA%E3%81%A8%E3%81%BF%E3%82%89%E3%81%84%E7%B7%9A",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#013274",
     "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "background": "#231F20",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "square",
     "showsNumber": true
    }
   ],
@@ -1217,21 +1219,21 @@
   "shortJa": "ゆりかもめ",
   "shortEn": "Yurikamome",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Yurikamome",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "panel",
+    "signColor": "brand",
+    "brandColor": "#00418E",
     "accentColor": null,
-    "background": "#FFFFFF",
+    "background": "#8DB99B",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "filledCircle",
     "showsNumber": true
    }
   ],
@@ -1243,20 +1245,20 @@
   "shortEn": "Watarase Keikoku Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Watarase_Keikoku_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#5B1511",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1264,10 +1266,10 @@
  },
  {
   "company_cd": "127",
-  "shortJa": "山万",
-  "shortEn": "Yamaman",
+  "shortJa": "ユーカリが丘線",
+  "shortEn": "Yamaman Yukarigaoka Line",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "monorail-agt",
   "confidence": "guess",
   "source": null,
   "styles": [
@@ -1275,14 +1277,14 @@
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#30B474",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1290,23 +1292,23 @@
  {
   "company_cd": "128",
   "shortJa": "伊豆箱根鉄道",
-  "shortEn": "IZUHAKONE RAILWAY",
+  "shortEn": "Izuhakone Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Izuhakone_Railway",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "signColor": "brand",
+    "brandColor": "#1B2F7A",
+    "accentColor": "#4086E5",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": null,
     "showsNumber": true
    }
   ],
@@ -1318,70 +1320,72 @@
   "shortEn": "Hitachinaka Seaside Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Hitachinaka_Seaside_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jrWest",
+    "signColor": "brand",
+    "brandColor": "#1A1A1A",
+    "accentColor": "#A77718",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "130",
-  "shortJa": "横浜市交通局",
-  "shortEn": "Yokohama City Transportation Bureau",
+  "shortJa": "横浜市営地下鉄",
+  "shortEn": "Yokohama Municipal Subway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "subway",
+  "confidence": "verified",
+  "source": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E5%B8%82%E5%96%B6%E5%9C%B0%E4%B8%8B%E9%89%84",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jnr",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#093F86",
+    "accentColor": "#FFCC00",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "filledCircle",
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {
+   "横浜市営地下鉄グリーンライン": "#00A15A"
+  }
  },
  {
   "company_cd": "131",
-  "shortJa": "横浜シーサイドライン",
-  "shortEn": "Yokohama Seaside",
+  "shortJa": "シーサイドライン",
+  "shortEn": "Seaside Line",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Hakkeijima_Station_Nameplate.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
-    "background": "#FFFFFF",
+    "signColor": "brand",
+    "brandColor": "#2F55A4",
+    "accentColor": "#F68B1E",
+    "background": "#F2F2F0",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": null,
     "showsNumber": true
    }
   ],
@@ -1392,7 +1396,7 @@
   "shortJa": "関東鉄道",
   "shortEn": "Kanto Railway",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "private",
   "confidence": "guess",
   "source": null,
   "styles": [
@@ -1400,38 +1404,38 @@
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#121892",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "133",
-  "shortJa": "江ノ島電鉄",
+  "shortJa": "江ノ電",
   "shortEn": "Enoden",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Enoshima_Electric_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "template": "panel",
+    "signColor": "brand",
+    "brandColor": "#1F5B49",
+    "accentColor": "#F3E45C",
+    "background": "#1F5B49",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1439,24 +1443,24 @@
  },
  {
   "company_cd": "134",
-  "shortJa": "埼玉新都市交通",
-  "shortEn": "Saitama New Urban Transit",
+  "shortJa": "ニューシャトル",
+  "shortEn": "New Shuttle",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Saitama_New_Urban_Transit",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jrWest",
+    "signColor": "brand",
+    "brandColor": "#2B2B33",
+    "accentColor": "#2F9E9A",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": null,
     "showsNumber": true
    }
   ],
@@ -1465,24 +1469,24 @@
  {
   "company_cd": "136",
   "shortJa": "鹿島臨海鉄道",
-  "shortEn": "Kashima Rinkai Tetsudo",
+  "shortEn": "Kashima Rinkai Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Kashima_Seaside_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#3260C0",
+    "accentColor": "#C8102E",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1493,46 +1497,48 @@
   "shortEn": "Shibayama Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Shibayama-Chiyoda.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#007F5A",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {
+   "芝山鉄道線": "#007F5A"
+  }
  },
  {
   "company_cd": "138",
-  "shortJa": "小湊鐵道",
+  "shortJa": "小湊鉄道",
   "shortEn": "Kominato Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Kominato_Railway_Kazusa-Nakano_station_station_name_sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#8A4B2D",
     "accentColor": null,
-    "background": "#FFFFFF",
+    "background": "#F4F2EA",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1542,21 +1548,21 @@
   "shortJa": "湘南モノレール",
   "shortEn": "Shonan Monorail",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Shonan-monorail-SMR4-Shonan-fukusawa-station-platform-20200315-122115.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "thinLine",
+    "signColor": "brand",
+    "brandColor": "#1F3A6E",
+    "accentColor": "#2E9E5B",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": null,
     "showsNumber": true
    }
   ],
@@ -1565,49 +1571,49 @@
  {
   "company_cd": "140",
   "shortJa": "上信電鉄",
-  "shortEn": "Joshin Dentetsu",
+  "shortEn": "Joshin Electric Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Sano-no-watashi-STA_Name-sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#457BC6",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "141",
-  "shortJa": "上毛電気鉄道",
+  "shortJa": "上毛電鉄",
   "shortEn": "Joden",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Joden-Ogo-station-platform-20100907.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "signColor": "brand",
+    "brandColor": "#D9532C",
+    "accentColor": "#2B5FB3",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1618,21 +1624,21 @@
   "shortEn": "Moka Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Ichihana_station_Running_in_board.jpg",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "signColor": "brand",
+    "brandColor": "#1E3F94",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1642,21 +1648,21 @@
   "shortJa": "千葉都市モノレール",
   "shortEn": "Chiba Urban Monorail",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Chiba_Urban_Monorail",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#192198",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1667,21 +1673,21 @@
   "shortJa": "流鉄",
   "shortEn": "Ryutetsu",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Ryutetsu",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "topBand",
+    "signColor": "brand",
+    "brandColor": "#D0402B",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1689,50 +1695,52 @@
  },
  {
   "company_cd": "146",
-  "shortJa": "多摩都市モノレール",
-  "shortEn": "Tama Toshi Monorail",
+  "shortJa": "多摩モノレール",
+  "shortEn": "Tama Monorail",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Tama_Toshi_Monorail",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#FF8C00",
+    "accentColor": "#37615E",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "square",
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {
+   "多摩モノレール": "#FF8C00"
+  }
  },
  {
   "company_cd": "147",
-  "shortJa": "銚子電気鉄道",
-  "shortEn": "Chōshi Electric Railway",
+  "shortJa": "銚子電鉄",
+  "shortEn": "Choshi Electric Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Choshi_Electric_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#333333",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1742,21 +1750,21 @@
   "shortJa": "東京モノレール",
   "shortEn": "Tokyo Monorail",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "monorail-agt",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Tokyo_Monorail",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#003686",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": "square",
     "showsNumber": true
    }
   ],
@@ -1764,24 +1772,24 @@
  },
  {
   "company_cd": "149",
-  "shortJa": "東京臨海高速鉄道",
-  "shortEn": "Rinkai",
+  "shortJa": "りんかい線",
+  "shortEn": "Rinkai Line",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Nijigasaki_Gakuen_Mae_Station_%28Kokusai-Tenjij%C5%8D_Station%29%2C_Rinkaisen%2C_Dec_24_2022.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#00418E",
+    "accentColor": "#00B19D",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1790,48 +1798,50 @@
  {
   "company_cd": "150",
   "shortJa": "東葉高速鉄道",
-  "shortEn": "Keiyo Railway",
+  "shortEn": "Toyo Rapid Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Toyo-rapid-railway-TR02-Higashi-kaijin-station-platform-20210427-111710.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#00B16B",
+    "accentColor": "#1F3F8F",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
-  "lineColorFixes": {}
+  "lineColorFixes": {
+   "東葉高速線": "#00B16B"
+  }
  },
  {
   "company_cd": "151",
-  "shortJa": "小田急箱根",
-  "shortEn": "Odakyu Hakone",
+  "shortJa": "箱根登山電車",
+  "shortEn": "Hakone Tozan Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Odakyu_Hakone",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "topBand",
+    "signColor": "brand",
+    "brandColor": "#C9302C",
     "accentColor": null,
-    "background": "#FFFFFF",
+    "background": "#FBF7EC",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1843,20 +1853,20 @@
   "shortEn": "Hokuso Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Hokuso_Railway",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#0A1FB5",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1865,48 +1875,48 @@
  {
   "company_cd": "153",
   "shortJa": "野岩鉄道",
-  "shortEn": "YAGANTETSUDO RAILWAY",
+  "shortEn": "Yagan Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:20201230_Kawaji-Onsen_Station_Platform.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#00733C",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "154",
-  "shortJa": "富士山麓電気鉄道",
-  "shortEn": "FUJI KYUKO",
+  "shortJa": "富士急行線",
+  "shortEn": "Fujikyu Railway",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "private",
   "confidence": "guess",
   "source": null,
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jrWest",
+    "signColor": "brand",
+    "brandColor": "#E83917",
+    "accentColor": "#1E50A2",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -1914,25 +1924,25 @@
  },
  {
   "company_cd": "155",
-  "shortJa": "北越急行",
-  "shortEn": "Hokuetsu Express",
+  "shortJa": "ほくほく線",
+  "shortEn": "Hokuhoku Line",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Misashima-Station_platform_20150104.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jrWest",
+    "signColor": "brand",
+    "brandColor": "#1F3F8F",
+    "accentColor": "#2FA08A",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -1943,45 +1953,45 @@
   "shortEn": "Shinano Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Shinano_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "topBand",
+    "signColor": "brand",
+    "brandColor": "#2F5FB0",
+    "accentColor": "#F0903A",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "157",
-  "shortJa": "上田交通",
-  "shortEn": "Ueda Kotsu",
+  "shortJa": "上田電鉄",
+  "shortEn": "Ueda Dentetsu",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "partial",
+  "source": "https://commons.wikimedia.org/wiki/File:Simonogo_ekimei.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#0B2846",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": "filledCircle",
     "showsNumber": true
    }
   ],
@@ -1992,21 +2002,21 @@
   "shortJa": "長野電鉄",
   "shortEn": "Nagano Electric Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Nagano_Electric_Railway",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "signColor": "brand",
+    "brandColor": "#4A90D9",
+    "accentColor": "#E21919",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -2015,24 +2025,24 @@
  {
   "company_cd": "159",
   "shortJa": "アルピコ交通",
-  "shortEn": "ALPICO kotsu",
+  "shortEn": "Alpico Kotsu",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Shin-shimashima_station_board.JPG",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "signColor": "brand",
+    "brandColor": "#2A3A9C",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -2040,22 +2050,22 @@
  {
   "company_cd": "160",
   "shortJa": "富山地方鉄道",
-  "shortEn": "TOYAMACHIHO RAILROAD",
+  "shortEn": "Toyama Chiho Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Toyama_Chiho_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#1F45A8",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
+    "lead": "kana",
     "badge": "header",
     "showsNumber": true
    }
@@ -2065,24 +2075,24 @@
  {
   "company_cd": "162",
   "shortJa": "黒部峡谷鉄道",
-  "shortEn": "THE KUROBE GORGE RAILWAY",
+  "shortEn": "Kurobe Gorge Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Unazuki_station_sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#EE7700",
+    "accentColor": "#8CC152",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -2090,24 +2100,24 @@
  {
   "company_cd": "163",
   "shortJa": "万葉線",
-  "shortEn": "Manyo",
+  "shortEn": "Manyosen",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "tram",
   "confidence": "guess",
   "source": null,
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#FF0B4B",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -2117,21 +2127,21 @@
   "shortJa": "北陸鉄道",
   "shortEn": "Hokuriku Railroad",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Hokuriku_Railroad",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "signColor": "brand",
+    "brandColor": "#E0563C",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -2143,21 +2153,21 @@
   "shortEn": "Noto Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Noto_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#1594EB",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -2168,20 +2178,20 @@
   "shortEn": "Echizen Railway",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Echizen_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "jrWest",
+    "signColor": "brand",
+    "brandColor": "#1F4FB0",
+    "accentColor": "#F2C230",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
+    "lead": "kana",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -2190,23 +2200,23 @@
  {
   "company_cd": "168",
   "shortJa": "福井鉄道",
-  "shortEn": "FUKUI RAILWAY",
+  "shortEn": "Fukui Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Fukui_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "brandColor": "#197A3D",
+    "accentColor": "#8DC63F",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -2215,23 +2225,23 @@
  {
   "company_cd": "169",
   "shortJa": "伊豆急行",
-  "shortEn": "IZUKYU",
+  "shortEn": "Izukyu",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Izu_Kyuko_Railway",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
+    "template": "thinLine",
+    "signColor": "brand",
+    "brandColor": "#1B45A8",
+    "accentColor": "#C2182B",
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "square",
     "showsNumber": true
    }
   ],
@@ -2239,10 +2249,10 @@
  },
  {
   "company_cd": "170",
-  "shortJa": "岳南鉄道",
+  "shortJa": "岳南電車",
   "shortEn": "Gakunan Railway",
   "mark": "text",
-  "kind": "third-sector",
+  "kind": "private",
   "confidence": "guess",
   "source": null,
   "styles": [
@@ -2250,13 +2260,13 @@
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#6B0102",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -2265,17 +2275,17 @@
  {
   "company_cd": "171",
   "shortJa": "静岡鉄道",
-  "shortEn": "Shizuoka Railway",
+  "shortEn": "Shizutetsu",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Shin-Shizuoka_Station_Sign.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
+    "template": "jrWest",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#0063B5",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
@@ -2293,21 +2303,21 @@
   "shortEn": "Tenryu Hamanako Railroad",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Tenry%C5%AB_Hamanako_Railroad",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#95805A",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
@@ -2317,21 +2327,21 @@
   "shortJa": "遠州鉄道",
   "shortEn": "Enshu Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Ensh%C5%AB_Railway_%28Number_and_Letter%29",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
-    "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "template": "panel",
+    "signColor": "brand",
+    "brandColor": "#0A2BB5",
+    "accentColor": "#E0322B",
+    "background": "#0A2BB5",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "square",
     "showsNumber": true
    }
   ],
@@ -2340,48 +2350,48 @@
  {
   "company_cd": "174",
   "shortJa": "大井川鐵道",
-  "shortEn": "Ōigawa Railway",
+  "shortEn": "Oigawa Railway",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Oigawa_Railway_Shin-kanaya_Sta_Sign_2025.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#222222",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}
  },
  {
   "company_cd": "175",
-  "shortJa": "名古屋臨海高速鉄道",
-  "shortEn": "Nagoya Rinkai Rapid Transit",
+  "shortJa": "あおなみ線",
+  "shortEn": "Aonami Line",
   "mark": "text",
   "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/File:Aonami-line_Noseki_Station_20181118-01.jpg",
   "styles": [
    {
     "lineType": null,
-    "template": "midBand",
-    "signColor": "line",
-    "brandColor": "#4A5560",
+    "template": "jnr",
+    "signColor": "brand",
+    "brandColor": "#464285",
     "accentColor": null,
-    "background": "#FFFFFF",
-    "textColor": "#1A1A1A",
+    "background": "#3A3F47",
+    "textColor": "#FFFFFF",
     "markColor": null,
     "lead": "kanji",
-    "badge": "header",
+    "badge": "ring",
     "showsNumber": true
    }
   ],
@@ -2390,24 +2400,24 @@
  {
   "company_cd": "176",
   "shortJa": "東海交通事業",
-  "shortEn": "Tokai Transport Service Company",
+  "shortEn": "TKJ",
   "mark": "text",
-  "kind": "third-sector",
-  "confidence": "guess",
-  "source": null,
+  "kind": "private",
+  "confidence": "verified",
+  "source": "https://commons.wikimedia.org/wiki/Category:Train_station_signs_of_Tokai_Transport_Service",
   "styles": [
    {
     "lineType": null,
     "template": "midBand",
     "signColor": "line",
-    "brandColor": "#4A5560",
+    "brandColor": "#FF6600",
     "accentColor": null,
     "background": "#FFFFFF",
     "textColor": "#1A1A1A",
     "markColor": null,
-    "lead": "kanji",
-    "badge": "header",
-    "showsNumber": true
+    "lead": "kana",
+    "badge": null,
+    "showsNumber": false
    }
   ],
   "lineColorFixes": {}

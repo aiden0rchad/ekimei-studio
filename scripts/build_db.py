@@ -312,7 +312,7 @@ def build(topology_path, operators_path):
                           line_colour, int(bool(line_topo.get(cd, {}).get("loop"))), int(l["e_sort"])))
         for seq, s in enumerate(s for s in on_line[cd] if int(s["station_cd"]) in stations):
             i, fix = int(s["station_cd"]), fixes.get(int(s["station_cd"]), {})
-            kanji = half_width(strip_subtitle(s["station_name"]))
+            kanji = fix.get("kanji") or half_width(strip_subtitle(s["station_name"]))
             reading = strip_subtitle(s["station_name_k"])
             if strip_subtitle(s["station_name"]) != s["station_name"]:
                 reading = reading.split("\u3000")[0]
@@ -325,6 +325,7 @@ def build(topology_path, operators_path):
             if not (kanji and kana and romaji): bad.append(f"{name(i)}: empty name")
             sign_op = overrides.get(i, op)
             symbol, number, badge_colour, shape = station_number(s, l)
+            number = fix.get("number", number)
             pref = int(s["pref_cd"])
             place = locality(PREFECTURES[pref - 1], s["address"])
             if place in PREFECTURES: notes.append(f"{name(i)}: no municipality in address {s['address']!r}")

@@ -93,8 +93,8 @@ private func station(_ kanji: String, line: Int) throws -> Station {
         #expect(kana("一ノ関") == "いちのせき")
         #expect(kana("大阪難波") == "おおさかなんば")
         #expect(kana("明治神宮前") == "めいじじんぐうまえ")
-        #expect(kana("JR難波") == "じぇいあーるなんば")
-        #expect(kana("YRP野比") == "わいあーるぴーのび")
+        #expect(kana("JR難波") == "JRなんば")
+        #expect(kana("YRP野比") == "YRPのび")
     }
 
     @Test func numbers() throws {
