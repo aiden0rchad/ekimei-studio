@@ -55,8 +55,15 @@ def big_kana(s):
     return s.translate(str.maketrans("ァィゥェォャュョッヮ", "アイウエオヤユヨツワ"))
 
 
+# Signs keep leading letters as letters: JRなんば, YRPのび, Jヴィレッジ.
+SPELLED = {"JR": "ジェイアール", "YRP": "ワイアールピー", "J": "ジェイ"}
+
+
 def kana_reading(kanji, reading):
     """Hiragana, except where the station's own name is written in katakana (ニセコ, 天王洲アイル)."""
+    letters = re.match(r"[A-Z]*", kanji)[0]
+    if reading.startswith(SPELLED.get(letters, "\0")):
+        return letters + kana_reading(kanji[len(letters):], reading[len(SPELLED[letters]):])
     out, pos, folded = "", 0, big_kana(reading)
     for run in KATAKANA_RUN.findall(kanji):
         at = folded.find(big_kana(run), pos)
@@ -216,7 +223,7 @@ def build(topology_path, operators_path):
 
     # Operators and styles
     overrides = {int(k): int(v) for k, v in topo.get("operatorOverrides", {}).items()}
-    fixes = {int(k): v for k, v in topo.get("nameFixes", {}).items()}
+    fixes = {int(k): v for k, v in (load_json(ROOT / "data/name_fixes.json") | topo.get("nameFixes", {})).items()}
     bad += [f"operatorOverrides: {name(k)}" for k in overrides if k not in stations]
     bad += [f"nameFixes: {name(k)}" for k in fixes if k not in stations]
     bad += [f"excludeStations: {name(k)}" for k in excluded
