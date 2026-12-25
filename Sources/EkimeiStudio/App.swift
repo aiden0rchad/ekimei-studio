@@ -72,7 +72,7 @@ struct AppCommands: Commands {
             Button("About Ekimei Studio") {
                 let style = NSMutableParagraphStyle(); style.alignment = .center
                 NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(
-                    string: "Prefecture and city outlines: National Land Numerical Information (administrative areas), MLIT Japan, simplified by SmartNews Media Research Institute.\n国土数値情報（行政区域データ）国土交通省を加工して作成",
+                    string: "Free for noncommercial use. Unofficial, and not connected with any railway.\n\nStations and lines: TrainLCD StationAPI, © 2019 TinyKitten, MIT License.\n\nPrefecture and city outlines: National Land Numerical Information (administrative areas), MLIT Japan, simplified by SmartNews Media Research Institute.\n国土数値情報（行政区域データ）国土交通省を加工して作成",
                     attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: style])])
             }
         }

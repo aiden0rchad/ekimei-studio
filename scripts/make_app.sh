@@ -3,13 +3,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release --disable-sandbox --product EkimeiStudio
-bin="$(swift build -c release --disable-sandbox --show-bin-path)"
+build=(swift build -c release --disable-sandbox --scratch-path "${BUILD_FOLDER:-.build}")
+"${build[@]}" --product EkimeiStudio
+bin="$("${build[@]}" --show-bin-path)"
 app="dist/Ekimei Studio.app"
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/EkimeiStudio" "$app/Contents/MacOS/"
+strip -S "$app/Contents/MacOS/EkimeiStudio"  # debug information holds the source folder's path
 cp -R "$bin/EkimeiStudio_StationKit.bundle" "$app/Contents/Resources/"
 
 icon=.build/AppIcon.icns
@@ -18,7 +20,7 @@ if [ ! -f "$icon" ] || [ scripts/make_icon.swift -nt "$icon" ]; then
   swift scripts/make_icon.swift .build/AppIcon.iconset
   iconutil -c icns .build/AppIcon.iconset -o "$icon"
 fi
-cp "$icon" "$app/Contents/Resources/"
+cp "$icon" LICENSE docs/THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
 
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -33,7 +35,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleShortVersionString</key><string>1.0.0</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>15.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>

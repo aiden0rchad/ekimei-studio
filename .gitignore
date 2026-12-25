@@ -5,3 +5,6 @@ dist/
 .swiftpm/
 __pycache__/
 .worktrees/
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/

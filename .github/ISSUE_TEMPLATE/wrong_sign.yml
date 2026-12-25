@@ -1,0 +1,22 @@
+name: A sign is wrong
+description: A name, neighbour, number, colour or layout doesn't match the real station
+title: "[Sign]: "
+body:
+  - type: input
+    id: station
+    attributes:
+      label: Station and line
+      placeholder: Shibuya, Tokyu Toyoko Line
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what should it be?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Photo or source
+      description: A photo you took, or a link to one. Say when it was taken, since signs change.

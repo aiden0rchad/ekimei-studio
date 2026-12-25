@@ -1,0 +1,25 @@
+name: Bug report
+description: Something in the app doesn't work
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Say what you expected as well. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: "1. Choose Shinjuku on the Yamanote Line\n2. Go to Look\n3. …"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Mac, macOS and app version
+      placeholder: MacBook Pro M3, macOS 26.1, Ekimei Studio 1.0.0
+    validations:
+      required: true
